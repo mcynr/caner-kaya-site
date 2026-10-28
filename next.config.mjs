@@ -1,12 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Statik site: "npm run build" sonucu yalnızca HTML/CSS/JS dosyaları (out/ klasörü) üretir.
-  // Yayında Node.js sunucusu çalışmaz; Next.js sunucu açıklarının çoğu bu yüzden geçersiz olur.
-  output: "export",
-  // Sunucu tarafı görsel işleme (Image Optimization) kapalı
+  // Sunucu tarafı görsel iyileştirme kapalı; görseller olduğu gibi servis edilir.
   images: { unoptimized: true },
-  // "Powered by Next.js" başlığını gizle
+  // "Powered by Next.js" başlığını gizle.
   poweredByHeader: false,
 };
 

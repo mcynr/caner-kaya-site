@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import {
   Armchair,
@@ -10,6 +11,8 @@ import {
   Plane,
   FileSpreadsheet,
 } from "lucide-react";
+import NewsList from "@/components/NewsList";
+import type { NewsItem } from "@/lib/news";
 
 // 3D sahne yalnızca tarayıcıda çalışır (sunucuda WebGL yok)
 const PlaneScene = dynamic(() => import("./PlaneScene"), {
@@ -49,7 +52,11 @@ const fadeUp: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
 };
 
-export default function PortfolioPage() {
+type PortfolioPageProps = {
+  news: NewsItem[];
+};
+
+export default function PortfolioPage({ news }: PortfolioPageProps) {
   return (
     <main className="min-h-screen bg-[#0d0d10] text-[#f5f3ee]">
       {/* Üst menü */}
@@ -62,6 +69,9 @@ export default function PortfolioPage() {
           <a href="#projeler" className="hover:text-white">
             Projeler
           </a>
+          <Link href="/haberler" className="hover:text-white">
+            Haberler
+          </Link>
           <a href="#iletisim" className="hover:text-white">
             İletişim
           </a>
@@ -139,6 +149,20 @@ export default function PortfolioPage() {
               </motion.article>
             );
           })}
+        </div>
+      </section>
+
+      {/* Haberler */}
+      <section id="haberler" className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="mb-10 text-3xl font-bold">Son Havacılık Haberleri</h2>
+        <NewsList items={news} />
+        <div className="mt-8">
+          <Link
+            href="/haberler"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#ff5a1f] hover:underline"
+          >
+            Tüm haberler →
+          </Link>
         </div>
       </section>
 

@@ -1,0 +1,6 @@
+node_modules
+.next
+out
+ask-deepseek.ps1
+specs
+.claude

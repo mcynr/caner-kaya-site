@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRelevant, mergeNews, parseFeed, type NewsItem } from "./news";
+import { categorize, isRelevant, mergeNews, parseFeed, type NewsItem } from "./news";
 
 function rss(items: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Test</title>${items}</channel></rss>`;
@@ -89,6 +89,7 @@ describe("parseFeed", () => {
       link: "https://example.com/tek",
       source: "AirlineHaber",
       date: "2025-10-28T08:30:00.000Z",
+      category: "Genel",
     });
   });
 
@@ -149,12 +150,37 @@ describe("parseFeed", () => {
   });
 });
 
+describe("categorize", () => {
+  it.each([
+    ["THY'den 29 Ekim kampanyası", "Havayolları"],
+    ["İstanbul Havalimanı'nda yolcu rekoru", "Havalimanları"],
+    ["KAAN ilk uçuşunu yaptı", "Savunma & Uzay"],
+    ["Airbus 547 uçak teslim etti", "Sektör"],
+    ["Nihai karar açıklandı", "Genel"],
+    ["Tiyatro festivali", "Genel"],
+  ])("%s → %s", (title, expected) => {
+    expect(categorize(title)).toBe(expected);
+  });
+
+  it("kelime başı sınırını korurken ek almış biçimleri yakalar", () => {
+    expect(categorize("THY'den yeni duyuru")).toBe("Havayolları");
+    expect(categorize("Yolcular için yeni düzenleme")).toBe("Havayolları");
+    expect(categorize("Pisti yenilenen havalimanı açıldı")).toBe("Havalimanları");
+  });
+
+  it("küçük/büyük harf duyarsızdır (Türkçe)", () => {
+    expect(categorize("istanbul havalimanı büyüyor")).toBe("Havalimanları");
+    expect(categorize("TUSAŞ yeni teslimat yaptı")).toBe("Savunma & Uzay");
+  });
+});
+
 describe("isRelevant", () => {
   const news = (title: string): NewsItem => ({
     title,
     link: "https://example.com/haber",
     source: "Test",
     date: "2025-10-27T10:00:00.000Z",
+    category: categorize(title),
   });
 
   it("alakasız başlığı eler", () => {
@@ -173,6 +199,7 @@ describe("mergeNews", () => {
     link,
     source: "Test",
     date,
+    category: categorize(title),
   });
 
   it("başlığa göre tekrarları kaldırır (büyük/küçük harf ve noktalama duyarsız)", () => {

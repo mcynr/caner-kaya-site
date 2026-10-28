@@ -9,7 +9,7 @@ import ProjectCard from "@/components/ProjectCard";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { PROJECTS } from "@/content/projects";
-import type { NewsItem } from "@/lib/news";
+import type { NewsItem } from "@/lib/news-types";
 
 // 3D sahne yalnızca tarayıcıda çalışır (sunucuda WebGL yok)
 const PlaneScene = dynamic(() => import("./PlaneScene"), {

@@ -1,11 +1,109 @@
 import { XMLParser } from "fast-xml-parser";
+import type { NewsCategory, NewsItem } from "./news-types";
 
-export type NewsItem = {
-  title: string;
-  link: string;
-  source: string;
-  date: string; // ISO 8601, geçersiz/eksik tarihlerde ""
-};
+export { NEWS_CATEGORIES } from "./news-types";
+export type { NewsCategory, NewsItem } from "./news-types";
+
+/**
+ * Kısa veya başka kelimelerin içinde kolayca geçebilen anahtar kelimeler.
+ * Bunlar yalnızca kelime başında eşleşir; böylece ek alan biçimler
+ * ("yolcular", "thy'den") yakalanırken "nihai"/"tiyatro" elenir.
+ */
+const WORD_START_KEYWORDS: ReadonlySet<string> = new Set([
+  "iha",
+  "atr",
+  "kaan",
+  "thy",
+  "pist",
+  "mro",
+  "motor",
+  "bakım",
+  "yolcu",
+  "kabin",
+  "sefer",
+]);
+
+/** Kategoriler öncelik sırasıyla; ilk eşleşen kural kazanır. */
+const CATEGORY_RULES: ReadonlyArray<{
+  category: NewsCategory;
+  keywords: readonly string[];
+}> = [
+  {
+    category: "Savunma & Uzay",
+    keywords: [
+      "savunma",
+      "f-35",
+      "f-16",
+      "kaan",
+      "hürjet",
+      "baykar",
+      "tusaş",
+      "aselsan",
+      "siha",
+      "iha",
+      "uzay",
+      "uydu",
+      "roket",
+      "hava kuvvetleri",
+      "savaş uçağı",
+      "türk yıldızları",
+    ],
+  },
+  {
+    category: "Havalimanları",
+    keywords: ["havalimanı", "havaalanı", "terminal", "dhmi", "pist", "apron"],
+  },
+  {
+    category: "Havayolları",
+    keywords: [
+      "thy",
+      "türk hava yolları",
+      "pegasus",
+      "ajet",
+      "sunexpress",
+      "corendon",
+      "havayolu",
+      "uçuş",
+      "bilet",
+      "sefer",
+      "kabin",
+      "yolcu",
+    ],
+  },
+  {
+    category: "Sektör",
+    keywords: [
+      "airbus",
+      "boeing",
+      "embraer",
+      "atr",
+      "teslimat",
+      "sipariş",
+      "bakım",
+      "mro",
+      "motor",
+      "iata",
+      "icao",
+    ],
+  },
+];
+
+/** Anahtar kelime başlıkta geçiyor mu? Kısa kelimelerde yalnızca başlangıç sınırı aranır. */
+function matchesKeyword(haystack: string, keyword: string): boolean {
+  if (!WORD_START_KEYWORDS.has(keyword)) return haystack.includes(keyword);
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${keyword}`, "u").test(haystack);
+}
+
+/** Başlığa öncelik sırasına göre kategori atar. Saf fonksiyondur. */
+export function categorize(title: string): NewsCategory {
+  const normalized = (title ?? "").toLocaleLowerCase("tr");
+  for (const rule of CATEGORY_RULES) {
+    if (rule.keywords.some((keyword) => matchesKeyword(normalized, keyword))) {
+      return rule.category;
+    }
+  }
+  return "Genel";
+}
 
 const GOOGLE_NEWS_URL =
   "https://news.google.com/rss/search?q=havac%C4%B1l%C4%B1k+OR+havayolu+OR+havaliman%C4%B1+OR+%22u%C3%A7u%C5%9F%22+OR+THY+OR+Pegasus+OR+AJet+OR+SunExpress+OR+Airbus+OR+Boeing&hl=tr&gl=TR&ceid=TR:tr";
@@ -176,6 +274,7 @@ export function parseFeed(xml: string, fallbackSource: string): NewsItem[] {
         link,
         source,
         date: normalizeDate(textOf(item.pubDate)),
+        category: categorize(title),
       });
     }
 

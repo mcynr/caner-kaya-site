@@ -1,4 +1,4 @@
-import type { NewsItem } from "@/lib/news";
+import type { NewsItem } from "@/lib/news-types";
 
 const dateFormatter = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "medium",
@@ -45,6 +45,9 @@ export default function NewsList({ items }: NewsListProps) {
               </h3>
               <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-5 text-xs font-semibold text-black/50">
                 <span className="ks-chip py-1.5 text-xs">{item.source}</span>
+                <span className="rounded-full border border-black/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-black/45">
+                  {item.category}
+                </span>
                 {formattedDate ? <time dateTime={item.date}>{formattedDate}</time> : null}
               </div>
             </article>

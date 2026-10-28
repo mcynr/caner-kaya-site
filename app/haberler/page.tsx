@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
+import NewsBrowser from "@/components/NewsBrowser";
 import NewsList from "@/components/NewsList";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -39,7 +41,9 @@ export default async function NewsPage() {
         </p>
 
         <div className="mt-10">
-          <NewsList items={news} />
+          <Suspense fallback={<NewsList items={news} />}>
+            <NewsBrowser items={news} />
+          </Suspense>
         </div>
       </section>
 

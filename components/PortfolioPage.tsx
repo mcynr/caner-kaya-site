@@ -8,10 +8,11 @@ import {
   ArrowUpRight,
   Download,
   Mail,
-  Plane,
   FileSpreadsheet,
 } from "lucide-react";
 import NewsList from "@/components/NewsList";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
 import type { NewsItem } from "@/lib/news";
 
 // 3D sahne yalnızca tarayıcıda çalışır (sunucuda WebGL yok)
@@ -60,23 +61,7 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
   return (
     <main className="min-h-screen bg-[#0d0d10] text-[#f5f3ee]">
       {/* Üst menü */}
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <a href="#" className="flex items-center gap-2 font-semibold tracking-tight">
-          <Plane className="h-5 w-5 text-[#ff5a1f]" />
-          {PROFILE.name}
-        </a>
-        <nav className="flex gap-6 text-sm text-white/60">
-          <a href="#projeler" className="hover:text-white">
-            Projeler
-          </a>
-          <Link href="/haberler" className="hover:text-white">
-            Haberler
-          </Link>
-          <a href="#iletisim" className="hover:text-white">
-            İletişim
-          </a>
-        </nav>
-      </header>
+      <SiteHeader />
 
       {/* Giriş */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 pb-20 pt-10 md:grid-cols-2">
@@ -179,9 +164,7 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
         </div>
       </section>
 
-      <footer className="mx-auto max-w-6xl px-6 py-10 text-sm text-white/40">
-        © {new Date().getFullYear()} {PROFILE.name}
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

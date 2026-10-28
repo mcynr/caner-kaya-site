@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeNews, parseFeed, type NewsItem } from "./news";
+import { isRelevant, mergeNews, parseFeed, type NewsItem } from "./news";
 
 function rss(items: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Test</title>${items}</channel></rss>`;
@@ -105,6 +105,65 @@ describe("parseFeed", () => {
 
   it("bozuk XML'de hata fırlatmaz ve boş dizi döner", () => {
     expect(parseFeed("<rss><channel><item><title>Bo", "Google Haberler")).toEqual([]);
+  });
+
+  it("URL olan kaynak adını hostname'e çevirir", () => {
+    const xml = rss(
+      item(
+        `<title>Yeni hat açıldı</title>` +
+          `<link>https://example.com/haber/4</link>` +
+          `<source url="https://www.urfabaraj.com">https://www.urfabaraj.com/haber/1</source>`,
+      ),
+    );
+
+    const [news] = parseFeed(xml, "Yedek Kaynak");
+
+    expect(news.source).toBe("urfabaraj.com");
+  });
+
+  it("başlık kuyruğu URL ise kaynak adı olarak hostname'i kullanır", () => {
+    const xml = rss(
+      item(
+        `<title>Yeni hat açıldı - https://www.urfabaraj.com</title>` +
+          `<link>https://example.com/haber/5</link>`,
+      ),
+    );
+
+    const [news] = parseFeed(xml, "Google Haberler");
+
+    expect(news.title).toBe("Yeni hat açıldı");
+    expect(news.source).toBe("urfabaraj.com");
+  });
+
+  it("&amp; ve &#39; entity'lerini doğru çözer", () => {
+    const xml = rss(
+      item(
+        `<title>THY &amp; Pegasus&#39;un yeni rotası</title>` +
+          `<link>https://example.com/haber/6</link>`,
+      ),
+    );
+
+    const [news] = parseFeed(xml, "Google Haberler");
+
+    expect(news.title).toBe("THY & Pegasus'un yeni rotası");
+  });
+});
+
+describe("isRelevant", () => {
+  const news = (title: string): NewsItem => ({
+    title,
+    link: "https://example.com/haber",
+    source: "Test",
+    date: "2025-10-27T10:00:00.000Z",
+  });
+
+  it("alakasız başlığı eler", () => {
+    expect(isRelevant(news("Yeni torpido sistemi tanıtıldı"))).toBe(false);
+    expect(isRelevant(news("Otel fiyatları arttı"))).toBe(false);
+  });
+
+  it("normal havacılık başlığını geçirir", () => {
+    expect(isRelevant(news("THY yeni uçuş rotası açtı"))).toBe(true);
   });
 });
 

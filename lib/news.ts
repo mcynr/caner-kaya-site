@@ -8,7 +8,7 @@ export type NewsItem = {
 };
 
 const GOOGLE_NEWS_URL =
-  "https://news.google.com/rss/search?q=havac%C4%B1l%C4%B1k+OR+u%C3%A7ak+OR+havayolu&hl=tr&gl=TR&ceid=TR:tr";
+  "https://news.google.com/rss/search?q=havac%C4%B1l%C4%B1k+OR+havayolu+OR+havaliman%C4%B1+OR+%22u%C3%A7u%C5%9F%22+OR+THY+OR+Pegasus+OR+AJet+OR+SunExpress+OR+Airbus+OR+Boeing&hl=tr&gl=TR&ceid=TR:tr";
 const AIRLINE_HABER_URL = "https://www.airlinehaber.com/feed/";
 
 const FEEDS: ReadonlyArray<{ url: string; source: string }> = [
@@ -16,10 +16,23 @@ const FEEDS: ReadonlyArray<{ url: string; source: string }> = [
   { url: AIRLINE_HABER_URL, source: "AirlineHaber" },
 ];
 
-const USER_AGENT =
-  "Mozilla/5.0 (compatible; AviationNewsBot/1.0; +https://github.com/canerkaya)";
+const USER_AGENT = "Mozilla/5.0 (compatible; CanerKayaHaberBot/1.0)";
 
-// RSS içeriklerinde sık geçen HTML entity'leri
+/** Makine çevirisi içerik üreten, listelenmesini istemediğimiz kaynaklar. */
+const BLOCKED_SOURCES: readonly string[] = ["Vietnam.vn"];
+
+/** Havacılıkla ilgisiz haberleri yakalayan başlık kelimeleri. */
+const IRRELEVANT_KEYWORDS: readonly string[] = [
+  "torpido",
+  "füze",
+  "tank",
+  "tüfek",
+  "silah",
+  "konaklama",
+  "otel",
+];
+
+// XML parser'ın çözemediği az sayıdaki adlandırılmış entity
 const NAMED_ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",
@@ -27,56 +40,6 @@ const NAMED_ENTITIES: Record<string, string> = {
   quot: '"',
   apos: "'",
   nbsp: " ",
-  copy: "©",
-  reg: "®",
-  trade: "™",
-  hellip: "…",
-  mdash: "—",
-  ndash: "–",
-  lsquo: "‘",
-  rsquo: "’",
-  sbquo: "‚",
-  ldquo: "“",
-  rdquo: "”",
-  bdquo: "„",
-  laquo: "«",
-  raquo: "»",
-  lsaquo: "‹",
-  rsaquo: "›",
-  bull: "•",
-  dagger: "†",
-  Dagger: "‡",
-  permil: "‰",
-  prime: "′",
-  Prime: "″",
-  euro: "€",
-  pound: "£",
-  yen: "¥",
-  cent: "¢",
-  sect: "§",
-  para: "¶",
-  middot: "·",
-  times: "×",
-  divide: "÷",
-  plusmn: "±",
-  deg: "°",
-  micro: "µ",
-  frac12: "½",
-  frac14: "¼",
-  frac34: "¾",
-  // Türkçe karakterler
-  Ccedil: "Ç",
-  ccedil: "ç",
-  Gbreve: "Ğ",
-  gbreve: "ğ",
-  Idot: "İ",
-  idot: "ı",
-  Ouml: "Ö",
-  ouml: "ö",
-  Scedil: "Ş",
-  scedil: "ş",
-  Uuml: "Ü",
-  uuml: "ü",
 };
 
 const parser = new XMLParser({
@@ -85,6 +48,8 @@ const parser = new XMLParser({
   parseTagValue: false,
   parseAttributeValue: false,
   trimValues: true,
+  processEntities: true,
+  htmlEntities: true,
 });
 
 /** Sayısal (&#39;, &#x27;) ve yaygın adlandırılmış HTML entity'lerini çözer. */
@@ -201,6 +166,7 @@ export function parseFeed(xml: string, fallbackSource: string): NewsItem[] {
       }
 
       if (!source) source = cleanText(fallbackSource);
+      source = normalizeSource(source);
 
       const link = normalizeLink(item.link) || normalizeLink(item.guid);
       if (!link) continue;
@@ -217,6 +183,29 @@ export function parseFeed(xml: string, fallbackSource: string): NewsItem[] {
   } catch {
     return [];
   }
+}
+
+/** Kaynak adı URL ise hostname'i (www. olmadan) döndürür. */
+function normalizeSource(value: string): string {
+  const raw = value.trim();
+  if (!/^https?:\/\//i.test(raw)) return raw;
+  try {
+    return new URL(raw).hostname.replace(/^www\./i, "");
+  } catch {
+    return raw;
+  }
+}
+
+/** Makine çevirisi kaynakları listeleme dışında bırakır. */
+function isBlockedSource(source: string): boolean {
+  const normalized = source.toLocaleLowerCase("tr").trim();
+  return BLOCKED_SOURCES.some((blocked) => normalized === blocked.toLocaleLowerCase("tr"));
+}
+
+/** Başlığında havacılık dışı anahtar kelime geçmeyen haberleri kabul eder. */
+export function isRelevant(item: NewsItem): boolean {
+  const title = (item.title ?? "").toLocaleLowerCase("tr");
+  return !IRRELEVANT_KEYWORDS.some((keyword) => title.includes(keyword));
 }
 
 /** Tarihe göre azalan sıralama; tarihi olmayanlar en sona düşer. */
@@ -281,7 +270,11 @@ export async function getNews(limit?: number): Promise<NewsItem[]> {
 
   const lists: NewsItem[][] = [];
   for (const result of results) {
-    if (result.status === "fulfilled") lists.push(result.value);
+    if (result.status === "fulfilled") {
+      lists.push(
+        result.value.filter((item) => isRelevant(item) && !isBlockedSource(item.source)),
+      );
+    }
   }
 
   return mergeNews(lists, limit);

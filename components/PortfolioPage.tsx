@@ -118,6 +118,18 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
         <NewsList items={news} />
       </section>
 
+      {/* Sözlük */}
+      <section className="mx-auto max-w-6xl px-6 pb-20">
+        <div className="ks-card flex flex-wrap items-center justify-between gap-5 p-6 md:px-8">
+          <p className="text-lg font-extrabold leading-snug md:text-xl">
+            METAR, NOTAM, WCHR… Terimlere takıldınız mı?
+          </p>
+          <Link href="/sozluk" className="ks-pill">
+            Sözlüğe göz at →
+          </Link>
+        </div>
+      </section>
+
       {/* İletişim */}
       <section id="iletisim" className="mx-auto max-w-6xl px-6 py-20">
         <div className="rounded-[28px] bg-ks-ember p-8 text-ks-ember-ink md:p-14">

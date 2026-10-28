@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function SiteFooter() {
   return (
     <footer className="border-t border-black/10">
@@ -7,7 +9,15 @@ export default function SiteFooter() {
         </p>
         <div className="mt-12 flex flex-col gap-3 border-t border-black/10 pt-6 text-sm font-semibold sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Caner Kaya</span>
-          <span className="text-black/50">Havacılık araçları ve haberleri</span>
+          <div className="flex items-center gap-4 text-black/50">
+            <span>Havacılık araçları ve haberleri</span>
+            <Link
+              href="/sozluk"
+              className="font-bold text-ink underline-offset-4 hover:underline"
+            >
+              Sözlük
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -5,10 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "site": "next dev -p 80",
+    "prebuild": "node scripts/patch-next-og.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "postinstall": "node scripts/patch-next-og.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.3",

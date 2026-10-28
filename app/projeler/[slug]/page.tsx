@@ -5,6 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { PROJECTS, type Project } from "@/content/projects";
 import { PALETTE_STYLES } from "@/lib/project-style";
+import { safeJsonLd, softwareApplicationJsonLd } from "@/lib/structured-data";
 
 type ProjectPageProps = {
   params: { slug: string };
@@ -24,12 +25,15 @@ export function generateMetadata({ params }: ProjectPageProps): Metadata {
   const project = findProject(params.slug);
 
   if (!project) {
-    return { title: "Proje bulunamadı — Caner Kaya" };
+    return { title: "Proje bulunamadı" };
   }
 
   return {
-    title: `${project.name} — Caner Kaya`,
+    title: project.name,
     description: project.summary,
+    alternates: {
+      canonical: `/projeler/${project.slug}`,
+    },
   };
 }
 
@@ -44,6 +48,10 @@ export default function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <main className="min-h-screen bg-cream text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(softwareApplicationJsonLd(project)) }}
+      />
       <SiteHeader current="projeler" />
 
       {/* Proje kapağı */}

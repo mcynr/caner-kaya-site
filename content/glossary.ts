@@ -193,7 +193,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     full: "Ground Power Unit",
     category: "Yer Operasyonu",
     definition:
-      "Uçak yerdeyken motorları kapalıyken elektrik ihtiyacını karşılayan yer güç ünitesi.",
+      "Uçak yerdeyken ve motorları kapalıyken elektrik ihtiyacını karşılayan yer güç ünitesi.",
   },
   {
     term: "Check-in",
@@ -349,7 +349,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     full: "Meteorological Aerodrome Report",
     category: "Meteoroloji & Bilgilendirme",
     definition:
-      "Bir havalimanındaki güncel hava koşullarını gösteren, genellikle saat başı yayımlanan kısa rapor.",
+      "Bir havalimanındaki güncel hava koşullarını bildiren rutin rapor; çoğu havalimanında 30 dakikada bir ya da saat başı yayımlanır.",
   },
   {
     term: "TAF",

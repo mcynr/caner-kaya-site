@@ -11,9 +11,12 @@ import { getNews } from "@/lib/news";
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "Havacılık Haberleri — Caner Kaya",
+  title: "Havacılık Haberleri",
   description:
     "Türkçe havacılık haberleri: kaynaklardan otomatik derlenir, her 30 dakikada bir güncellenir.",
+  alternates: {
+    canonical: "/haberler",
+  },
 };
 
 export default async function NewsPage() {

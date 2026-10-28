@@ -5,9 +5,12 @@ import SiteHeader from "@/components/SiteHeader";
 import { GLOSSARY } from "@/content/glossary";
 
 export const metadata: Metadata = {
-  title: "Havacılık Sözlüğü — Caner Kaya",
+  title: "Havacılık Sözlüğü",
   description:
     "Havacılık operasyon terimleri sözlüğü: kısaltmalar, uçuş zamanları, yer operasyonu, özel yolcu, ağırlık-denge ve meteoroloji terimlerinin sade Türkçe açıklamaları.",
+  alternates: {
+    canonical: "/sozluk",
+  },
 };
 
 export default function GlossaryPage() {

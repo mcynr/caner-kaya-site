@@ -5,9 +5,12 @@ import SiteHeader from "@/components/SiteHeader";
 import { PROJECTS } from "@/content/projects";
 
 export const metadata: Metadata = {
-  title: "Projeler & İndirmeler — Caner Kaya",
+  title: "Projeler & İndirmeler",
   description:
     "Havacılık operasyonlarını sadeleştiren Chrome uzantıları. Koltuk Sayacı ve Operasyon Uçuş Planı'nı indirin.",
+  alternates: {
+    canonical: "/projeler",
+  },
 };
 
 export default function ProjectsPage() {

@@ -15,6 +15,19 @@ type PaletteStyle = {
   chip: string;
 };
 
+/** Open Graph görsellerinde kullanılan ham renkler. */
+export const PALETTE_COLORS: Record<
+  Project["palette"],
+  { light: string; ink: string; accent: string }
+> = {
+  sun: { light: "#FFE9A8", ink: "#3A2A00", accent: "#F2B705" },
+  rose: { light: "#FFD6E0", ink: "#4A0F24", accent: "#F25C8A" },
+  sky: { light: "#CDEBFF", ink: "#06264F", accent: "#2D7FF9" },
+  leaf: { light: "#D8F5C9", ink: "#0E3A12", accent: "#3FB950" },
+  grape: { light: "#E6DAFF", ink: "#24124F", accent: "#7B4DFF" },
+  ember: { light: "#FFE1D3", ink: "#3B1203", accent: "#FF5A1F" },
+};
+
 export const PALETTE_STYLES: Record<Project["palette"], PaletteStyle> = {
   sun: {
     surface: "bg-ks-sun-light",

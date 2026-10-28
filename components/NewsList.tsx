@@ -20,7 +20,7 @@ type NewsListProps = {
 export default function NewsList({ items }: NewsListProps) {
   if (items.length === 0) {
     return (
-      <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 text-center text-white/60">
+      <div className="ks-card p-8 text-center font-medium text-black/60">
         Şu anda haberlere ulaşılamıyor. Lütfen daha sonra tekrar deneyin.
       </div>
     );
@@ -32,19 +32,19 @@ export default function NewsList({ items }: NewsListProps) {
         const formattedDate = formatDate(item.date);
         return (
           <li key={`${item.link}-${item.title}`}>
-            <article className="flex h-full flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-[#ff5a1f]/40 hover:bg-white/[0.05]">
-              <h3 className="text-base font-semibold leading-snug">
+            <article className="ks-card flex h-full flex-col p-5">
+              <h3 className="text-base font-bold leading-snug">
                 <a
                   href={item.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition hover:text-[#ff5a1f]"
+                  className="transition hover:text-ks-ember"
                 >
                   {item.title}
                 </a>
               </h3>
-              <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 text-xs text-white/50">
-                <span className="rounded-full bg-white/5 px-2.5 py-1 text-white/70">{item.source}</span>
+              <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-5 text-xs font-semibold text-black/50">
+                <span className="ks-chip py-1.5 text-xs">{item.source}</span>
                 {formattedDate ? <time dateTime={item.date}>{formattedDate}</time> : null}
               </div>
             </article>

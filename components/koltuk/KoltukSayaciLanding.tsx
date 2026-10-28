@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { SeatGL, type SeatGLInstance } from "./seatgl";
 import "./koltuk.css";
 
@@ -26,24 +26,52 @@ const PAL: Palette[] = [
 
 const DOT_COUNT = 6;
 
-/* Harfleri render sırasında böl: her harf ayrı span, boşluk .sp */
+/* Harfleri kelime kelime grupla: kelime içi bölünme olmasın, boşluklar .sp kalsın. */
 function SplitText({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  let order = 0;
+
   return (
     <>
-      {Array.from(text).map((ch, i) =>
-        ch === " " ? (
+      {words.map((word, wordIndex) => {
+        const letters = Array.from(word);
+        const start = order;
+        order += letters.length;
+
+        const wordSpan = (
           <span
-            key={i}
-            className="sp"
-            aria-hidden="true"
-            style={{ transitionDelay: `${i * 35}ms` }}
-          />
-        ) : (
-          <span key={i} aria-hidden="true" style={{ transitionDelay: `${i * 35}ms` }}>
-            {ch}
+            key={`w-${wordIndex}`}
+            className="w"
+            style={{ display: "inline-block", whiteSpace: "nowrap" }}
+          >
+            {letters.map((ch, letterIndex) => (
+              <span
+                key={letterIndex}
+                aria-hidden="true"
+                style={{ transitionDelay: `${(start + letterIndex) * 35}ms` }}
+              >
+                {ch}
+              </span>
+            ))}
           </span>
-        ),
-      )}
+        );
+
+        if (wordIndex === words.length - 1) return wordSpan;
+
+        const spaceDelay = order * 35;
+        order += 1;
+
+        return (
+          <Fragment key={`g-${wordIndex}`}>
+            {wordSpan}
+            <span
+              className="sp"
+              aria-hidden="true"
+              style={{ transitionDelay: `${spaceDelay}ms` }}
+            />
+          </Fragment>
+        );
+      })}
     </>
   );
 }

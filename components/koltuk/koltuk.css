@@ -200,6 +200,14 @@
   opacity: 1;
 }
 
+/* Kelime grubu: harfler ayrı ayrı animasyona devam eder, kelime ortasından bölünmez. */
+.ks-root .spaced span.w {
+  display: inline-block;
+  white-space: nowrap;
+  transform: none;
+  opacity: 1;
+}
+
 .ks-root .hero .spaced {
   margin-top: 2vh;
 }

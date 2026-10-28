@@ -18,22 +18,23 @@ export default async function NewsPage() {
   const news = await getNews(60);
 
   return (
-    <main className="min-h-screen bg-[#0d0d10] text-[#f5f3ee]">
-      {/* Üst menü */}
+    <main className="min-h-screen bg-cream text-ink">
       <SiteHeader current="haberler" />
 
       <section className="mx-auto max-w-6xl px-6 pb-20 pt-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm text-white/60 transition hover:text-white"
+          className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-black/55 transition hover:bg-white/60 hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
           Ana sayfaya dön
         </Link>
 
-        <p className="mt-10 text-sm uppercase tracking-[0.2em] text-[#ff5a1f]">Haber akışı</p>
-        <h1 className="mt-4 text-4xl font-bold md:text-5xl">Havacılık Haberleri</h1>
-        <p className="mt-4 max-w-2xl text-white/60">
+        <p className="ks-kicker mt-10 text-ks-ember">Haber akışı</p>
+        <h1 className="ks-display mt-4 max-w-4xl text-[clamp(2.75rem,7vw,5.5rem)]">
+          Havacılık Haberleri
+        </h1>
+        <p className="mt-5 max-w-2xl text-lg font-medium leading-relaxed text-black/60">
           Kaynaklardan otomatik derlenir, her 30 dakikada güncellenir.
         </p>
 

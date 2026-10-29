@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAMS Park 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="RAMS Park'ı 3D gez: çatıyı kaldır, tribünleri aç, bloğunu ve koltuğunu bul, koltuğundan sahaya bak.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
+<style>
+/* Layout: sticky 3D sahne üstünde kayan altyazılar, ardından plan figürü ve koltuk bulucu. */
+:root{
+  --bg:#F3F2F1; --surface:#FBFBFA; --ink:#161415; --ink-2:#5F5B5C; --line:rgba(22,20,21,.13);
+  --lattice:rgba(22,20,21,.055); --red:#A90432; --yellow:#FDB912; --ground:#E7E4DF; --ground-2:#F3F2F1;
+  --label-bg:#FFFFFF; --btn:#161415; --btn-ink:#FFFFFF;
+  --f-sans:"Geist","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-serif:"Instrument Serif","Times New Roman",Georgia,serif;
+  --f-mono:"Geist Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121011; --surface:#1A1718; --ink:#F2EEEC; --ink-2:#ABA4A3; --line:rgba(242,238,236,.14);
+  --lattice:rgba(242,238,236,.05); --red:#E8335A; --yellow:#FDB912; --ground:#1F1B1C; --ground-2:#121011;
+  --label-bg:#1A1718; --btn:#F2EEEC; --btn-ink:#121011; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121011; --surface:#1A1718; --ink:#F2EEEC; --ink-2:#ABA4A3; --line:rgba(242,238,236,.14);
+  --lattice:rgba(242,238,236,.05); --red:#E8335A; --yellow:#FDB912; --ground:#1F1B1C; --ground-2:#121011;
+  --label-bg:#1A1718; --btn:#F2EEEC; --btn-ink:#121011; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:repeating-linear-gradient(30deg,var(--lattice) 0 1px,transparent 1px 84px),
+                   repeating-linear-gradient(150deg,var(--lattice) 0 1px,transparent 1px 84px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+
+/* ---------- üst bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;height:62px;max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:700;letter-spacing:-.01em}
+.logo svg{width:40px;height:30px;flex:none}
+.logo span{font-size:15px}
+@media (max-width:520px){.logo span{display:none}}
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:8px;padding:3px}
+.seg button{border:0;background:none;padding:5px 9px;border-radius:6px;font-family:var(--f-mono);font-size:13px;cursor:pointer;letter-spacing:.06em}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.icon-btn{width:38px;height:38px;display:grid;place-items:center;border:0;background:none;border-radius:8px;cursor:pointer;text-decoration:none}
+.icon-btn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.icon-btn svg{width:20px;height:20px}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--btn);color:var(--btn-ink);border:0;border-radius:7px;
+  padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.cta:hover{filter:brightness(1.12)}
+.ticker{border-top:1px solid var(--line);height:34px;display:flex;align-items:center;justify-content:center;gap:12px;
+  font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;overflow:hidden}
+.ticker b{color:var(--ink);font-weight:500}
+.ticker .home{color:var(--red)}
+
+/* ---------- hikâye (sticky sahne) ---------- */
+.story{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%}
+.steps{position:relative;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+.step{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-block:120px 110px}
+.step .wrap{max-width:1240px;width:100%;margin:0 auto}
+.card{pointer-events:auto;max-width:420px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);
+  border-radius:12px;padding:20px 22px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.card .mono{color:var(--red)}
+.card h2{font-size:clamp(24px,3.2vw,34px);line-height:1.08;letter-spacing:-.025em;margin:8px 0 10px;font-weight:600;text-wrap:balance}
+.card h2 em{font-family:var(--f-serif);font-weight:400;font-size:1.12em;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink-2);font-size:16px}
+.card .num{font-family:var(--f-serif);font-style:italic;font-size:clamp(56px,8vw,88px);line-height:.9;letter-spacing:-.02em;color:var(--ink)}
+.hero{justify-content:flex-start;padding-top:28px}
+.hero .wrap{pointer-events:auto}
+.special{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.special svg{width:30px;height:20px;flex:none;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--ink-2)}
+.eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block}
+.hero h1{font-size:clamp(52px,9vw,124px);line-height:.95;letter-spacing:-.045em;margin:14px 0 18px;font-weight:600;text-wrap:balance}
+.hero h1 em{font-family:var(--f-serif);font-weight:400;letter-spacing:-.02em;font-size:1.06em}
+.hero p{max-width:34ch;font-size:clamp(17px,1.6vw,20px);color:var(--ink-2);margin:0}
+@media (min-width:900px){.step:not(.hero) .wrap{display:flex}.hero p{max-width:30ch}}
+.dots{position:absolute;left:0;right:0;bottom:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 80%,transparent);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+.dots .in{max-width:1240px;margin:0 auto;height:64px;display:flex;align-items:center;gap:18px}
+.track{flex:1;display:flex;align-items:center;justify-content:space-between;position:relative;min-width:0}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.track button{position:relative;width:13px;height:13px;border-radius:50%;border:1.5px solid var(--ink-2);background:var(--bg);padding:0;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.track button.on{background:var(--red);border-color:var(--red);transform:scale(1.25)}
+.track button.past{background:var(--ink-2)}
+.dots .hint{display:flex;align-items:center;gap:8px;white-space:nowrap}
+
+/* ---------- plan figürü ---------- */
+section.block{padding-block:72px 40px}
+.inner{max-width:1240px;margin:0 auto}
+.lead{display:grid;gap:12px;max-width:640px;margin-bottom:36px}
+.lead h2{font-size:clamp(32px,4.4vw,56px);line-height:1;letter-spacing:-.04em;margin:0;font-weight:600;text-wrap:balance}
+.lead h2 em{font-family:var(--f-serif);font-weight:400;letter-spacing:-.01em}
+.lead p{margin:0;color:var(--ink-2);font-size:18px}
+.figure{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 70%,transparent);overflow:hidden}
+.fig-grid{display:grid;grid-template-columns:minmax(0,1fr)}
+@media (min-width:980px){.fig-grid{grid-template-columns:minmax(0,1fr) 380px}.panel{border-left:1px solid var(--line);border-top:0!important}
+  .fig-grid .viewport{aspect-ratio:auto;max-height:none;min-height:640px}}
+.viewport{position:relative;aspect-ratio:1/1.02;max-height:78vh;width:100%;touch-action:manipulation}
+@media (min-width:700px){.viewport{aspect-ratio:16/11}}
+.viewport canvas{display:block;width:100%;height:100%;cursor:pointer}
+.fig-label{position:absolute;left:18px;top:16px;color:var(--ink-2);pointer-events:none;z-index:2}
+.back{position:absolute;right:14px;top:12px;z-index:3;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+  background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:500;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.back svg{width:18px;height:18px}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;transition:opacity .3s}
+.labels.off{opacity:0}
+.bl{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-mono);font-size:10.5px;line-height:1;padding:2px 3px;
+  background:var(--label-bg);border:1px solid var(--ink);border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bl.hot{background:var(--red);border-color:var(--red);color:#fff}
+.tl{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-mono);font-weight:500;font-size:clamp(13px,2vw,20px);letter-spacing:.12em;
+  color:#fff;text-shadow:0 0 3px #111,0 0 1px #111,0 0 1px #111}
+@media (max-width:560px){.bl{font-size:8.5px;padding:1px 2px}}
+.hovertip{position:absolute;left:18px;bottom:14px;z-index:2;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;pointer-events:none}
+.panel{border-top:1px solid var(--line);padding:26px clamp(18px,3vw,30px) 30px;display:grid;gap:22px;align-content:start}
+.panel h3{margin:0;color:var(--ink-2);font-weight:400}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fields label{display:grid;gap:8px;font-weight:500;font-size:16px}
+.fields label.err{color:var(--red)}
+.fields input{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;font-size:20px;
+  font-variant-numeric:tabular-nums}
+.fields label.err input{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.actions{display:grid;gap:10px}
+.actions .cta{justify-content:center;padding:13px 16px;font-size:16px}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);background:none;border-radius:7px;padding:11px 16px;font-weight:600;cursor:pointer}
+.ghost[disabled]{opacity:.35;cursor:not-allowed}
+.msg{margin:0;font-size:15px;color:var(--ink-2);min-height:1.5em}
+.msg.err{color:var(--red)}
+.msg b{color:var(--ink)}
+.note{margin:0;color:var(--ink-2);font-size:14.5px}
+.tribunes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tribunes button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);background:var(--surface);
+  border-radius:8px;padding:11px 12px;cursor:pointer;text-align:left}
+.tribunes button:hover{border-color:var(--ink)}
+.tribunes span{font-weight:500}
+.tribunes small{font-family:var(--f-mono);color:var(--ink-2);font-size:12px;font-variant-numeric:tabular-nums}
+
+/* ---------- künye ---------- */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));border-top:1px solid var(--line)}
+.fact{padding:22px 4px 26px;border-bottom:1px solid var(--line);display:grid;gap:6px;align-content:start}
+.fact .mono{color:var(--ink-2)}
+.fact strong{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.fact p{margin:0;color:var(--ink-2);font-size:15px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.names span{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink-2)}
+.names span:last-child{border-color:var(--red);color:var(--red)}
+footer{padding-block:40px calc(48px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);margin-top:40px}
+footer .inner{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;color:var(--ink-2);font-size:14px}
+footer p{margin:0;max-width:62ch}
+.stripe{height:6px;background:linear-gradient(90deg,var(--yellow) 0 50%,var(--red) 50% 100%)}
+.noscript{padding:40px 16px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar gutter">
+    <a class="logo" href="#top" aria-label="RAMS Park 3D">
+      <svg viewBox="0 0 40 30" aria-hidden="true">
+        <ellipse cx="20" cy="17" rx="18" ry="11" fill="#A90432"/>
+        <ellipse cx="20" cy="14.5" rx="18" ry="11" fill="#FDB912"/>
+        <ellipse cx="20" cy="14.5" rx="13" ry="7.6" fill="#A90432"/>
+        <ellipse cx="20" cy="14.5" rx="8.6" ry="4.6" fill="#5FA048"/>
+        <path d="M20 10v9" stroke="#fff" stroke-width=".8"/>
+      </svg>
+      <span>RAMS Park</span>
+    </a>
+    <div class="seg" role="group" aria-label="Dil">
+      <button type="button" id="lang-tr" aria-pressed="true">TR</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+    <button type="button" class="icon-btn" id="theme" aria-label="Tema">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+    <a class="icon-btn" href="https://x.com/GalatasaraySK" target="_blank" rel="noopener" aria-label="Galatasaray X">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>
+    </a>
+    <a class="cta" href="#bul" data-i18n="cta">Koltuğunu bul</a>
+  </div>
+  <div class="ticker gutter" id="ticker" hidden></div>
+</header>
+
+<main id="top">
+  <section class="story" id="story">
+    <div class="stage" id="stage">
+      <canvas id="story-gl" aria-label="RAMS Park 3D modeli"></canvas>
+      <div class="dots gutter">
+        <div class="in">
+          <div class="track" id="track"></div>
+          <span class="hint mono"><span data-i18n="scroll">Kaydır</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step hero gutter" data-step="0">
+        <div class="wrap">
+          <div class="special mono" id="special" hidden></div>
+          <div class="eyebrow mono"><i></i><span data-i18n="eyebrow">Galatasaray SK · Seyrantepe, İstanbul</span></div>
+          <h1>RAMS Park <em data-i18n="stadium">Stadyumu</em></h1>
+          <p data-i18n="heroP">2011'den beri Galatasaray'ın evi; Ali Sami Yen'in adı burada yaşıyor. Çatıyı kaldırmak, tribünleri açmak ve sahaya inmek için aşağı kaydır.</p>
+        </div>
+      </div>
+      <div class="step gutter" data-step="1"><div class="wrap"><div class="card">
+        <span class="mono" data-i18n="k1">01 · Çatı</span>
+        <h2 data-i18n-html="h1">Çatı bütün tribünü <em>örter</em></h2>
+        <p data-i18n="p1">Saha açıkta kalır, seyircinin tamamı çatının altındadır. Tezahürat çatıya çarpıp sahaya geri döner.</p>
+      </div></div></div>
+      <div class="step gutter" data-step="2"><div class="wrap"><div class="card">
+        <span class="mono" data-i18n="k2">02 · Tribünler</span>
+        <h2 data-i18n-html="h2">İki kat, <em>kesintisiz</em> bir kase</h2>
+        <p data-i18n="p2">Alt ve üst tribün stadı dört taraftan çevirir, köşelerde boşluk kalmaz. Bu çizimde alt kat 101–132, üst kat 201–232 numaralı bloklara ayrılır.</p>
+      </div></div></div>
+      <div class="step gutter" data-step="3"><div class="wrap"><div class="card">
+        <span class="mono" data-i18n="k3">03 · Doğu tribünü</span>
+        <h2 data-i18n-html="h3">Karşı tribünde <em>GALATASARAY</em> yazar</h2>
+        <p data-i18n="p3">Kırmızı koltukların arasındaki sarı koltuklar kulübün adını yazar. Kuzey ve Güney kale arkasında 1905 okunur.</p>
+      </div></div></div>
+      <div class="step gutter" data-step="4"><div class="wrap"><div class="card">
+        <span class="mono" data-i18n="k4">04 · Saha</span>
+        <h2 data-i18n-html="h4">Çimen seviyesinde <em>105 × 68</em></h2>
+        <p data-i18n="p4">Atletizm pisti yok. İlk sıra kenar çizgisine birkaç adım mesafede, tribün sahanın üstüne eğilir.</p>
+      </div></div></div>
+      <div class="step gutter" data-step="5"><div class="wrap"><div class="card">
+        <span class="mono" data-i18n="k5">05 · Ses</span>
+        <div class="num">131,76 dB</div>
+        <p data-i18n="p5">18 Mart 2011'deki Fenerbahçe maçında ölçülen tribün sesi, Guinness'e o güne kadarki en yüksek stadyum sesi olarak geçti.</p>
+      </div></div></div>
+      <div class="step gutter" data-step="6"><div class="wrap"><div class="card">
+        <span class="mono" data-i18n="k6">06 · Plan</span>
+        <h2 data-i18n-html="h6">Bloğunu bul, <em>koltuğuna</em> otur</h2>
+        <p data-i18n="p6">Her blok numaralı. Aşağıdaki planda bloğa dokun, kamera sıralara iner. Bilet bilgini gir, koltuğundan sahaya bak.</p>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="block gutter" id="bul">
+    <div class="inner">
+      <div class="lead">
+        <span class="mono" style="color:var(--red)" data-i18n="planKicker">Koltuğunu bul</span>
+        <h2 data-i18n-html="planH">Tribünler, <em>blok blok</em></h2>
+        <p data-i18n="planP">Tribünlerdeki her blok, arayacağın şekilde numaralı. Üzerine gelince okursun; dokununca kamera sıralarına iner.</p>
+      </div>
+      <div class="figure">
+        <div class="fig-grid">
+          <div class="viewport" id="viewport">
+            <span class="fig-label mono" data-i18n="fig">Şekil 02 — Plan görünümü</span>
+            <canvas id="plan-gl" aria-label="Stadyumun numaralı blok planı"></canvas>
+            <div class="labels" id="labels"></div>
+            <button type="button" class="back" id="back" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+              <span data-i18n="back">Plana dön</span>
+            </button>
+            <div class="hovertip" id="hovertip" hidden></div>
+          </div>
+          <div class="panel">
+            <form id="finder" novalidate>
+              <div style="display:grid;gap:18px">
+                <h3 class="mono" data-i18n="finder">Koltuğunu bul</h3>
+                <div class="fields">
+                  <label id="lb-block"><span data-i18n="fBlock">Blok</span><input id="f-block" inputmode="numeric" autocomplete="off" value="117"></label>
+                  <label id="lb-row"><span data-i18n="fRow">Sıra</span><input id="f-row" inputmode="numeric" autocomplete="off" value="12"></label>
+                  <label id="lb-seat"><span data-i18n="fSeat">Koltuk</span><input id="f-seat" inputmode="numeric" autocomplete="off" value="20"></label>
+                </div>
+                <div class="actions">
+                  <button class="cta" type="submit" data-i18n="show">3D'de göster</button>
+                  <button class="ghost" type="button" id="seatview" disabled data-i18n="seatview">Koltuğumdan sahaya bak</button>
+                </div>
+                <p class="msg" id="msg" aria-live="polite"></p>
+                <p class="note" data-i18n="note">Bu çizimdeki yaklaşık konumdur. Resmî koltuk numaralandırması farklı olabilir; biletindeki blok ve sırayı kullan.</p>
+              </div>
+            </form>
+            <div style="display:grid;gap:12px">
+              <h3 class="mono" data-i18n="tribunes">Tribünler</h3>
+              <div class="tribunes" id="tribunes"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block gutter" id="kunye">
+    <div class="inner">
+      <div class="lead">
+        <span class="mono" style="color:var(--red)" data-i18n="factsKicker">Künye</span>
+        <h2 data-i18n-html="factsH">Seyrantepe'deki <em>ev</em></h2>
+      </div>
+      <div class="facts">
+        <div class="fact"><span class="mono" data-i18n="fOpen">Açılış</span><strong data-i18n="fOpenV">15 Ocak 2011</strong><p data-i18n="fOpenP">İlk maç Ajax ile oynanan hazırlık maçı.</p></div>
+        <div class="fact"><span class="mono" data-i18n="fCap">Kapasite</span><strong>~52.000</strong><p data-i18n="fCapP">Tamamı oturmalı ve çatı altında.</p></div>
+        <div class="fact"><span class="mono" data-i18n="fLoc">Konum</span><strong>Seyrantepe</strong><p data-i18n="fLocP">Sarıyer, İstanbul. Ali Sami Yen Spor Kompleksi içinde.</p></div>
+        <div class="fact"><span class="mono" data-i18n="fPitch">Saha</span><strong>105 × 68 m</strong><p data-i18n="fPitchP">Doğal çim, pistsiz futbol stadı.</p></div>
+      </div>
+      <div class="names" aria-label="Stadın adları">
+        <span>Türk Telekom Arena</span><span>Türk Telekom Stadyumu</span><span>Nef Stadyumu</span><span>RAMS Park</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="gutter">
+  <div class="inner">
+    <p data-i18n="foot">Bağımsız bir taraftar projesidir; Galatasaray Spor Kulübü ile resmî bir bağı yoktur. 3D model ve blok numaraları temsilîdir. Maç saatleri değişebilir, kulübün duyurularını takip et.</p>
+    <p class="mono">Cimbom · 1905</p>
+  </div>
+</footer>
+<div class="stripe" aria-hidden="true"></div>
+<noscript><p class="noscript">3D modeli görmek için JavaScript'i aç.</p></noscript>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* =========================================================
+   Metinler (TR / EN)
+   ========================================================= */
+const DICT = {
+  tr: {
+    cta:'Koltuğunu bul', scroll:'Kaydır', eyebrow:'Galatasaray SK · Seyrantepe, İstanbul', stadium:'Stadyumu',
+    heroP:"2011'den beri Galatasaray'ın evi; Ali Sami Yen'in adı burada yaşıyor. Çatıyı kaldırmak, tribünleri açmak ve sahaya inmek için aşağı kaydır.",
+    k1:'01 · Çatı', h1:'Çatı bütün tribünü <em>örter</em>', p1:'Saha açıkta kalır, seyircinin tamamı çatının altındadır. Tezahürat çatıya çarpıp sahaya geri döner.',
+    k2:'02 · Tribünler', h2:'İki kat, <em>kesintisiz</em> bir kase', p2:'Alt ve üst tribün stadı dört taraftan çevirir, köşelerde boşluk kalmaz. Bu çizimde alt kat 101–132, üst kat 201–232 numaralı bloklara ayrılır.',
+    k3:'03 · Doğu tribünü', h3:'Karşı tribünde <em>GALATASARAY</em> yazar', p3:'Kırmızı koltukların arasındaki sarı koltuklar kulübün adını yazar. Kuzey ve Güney kale arkasında 1905 okunur.',
+    k4:'04 · Saha', h4:'Çimen seviyesinde <em>105 × 68</em>', p4:'Atletizm pisti yok. İlk sıra kenar çizgisine birkaç adım mesafede, tribün sahanın üstüne eğilir.',
+    k5:'05 · Ses', p5:"18 Mart 2011'deki Fenerbahçe maçında ölçülen tribün sesi, Guinness'e o güne kadarki en yüksek stadyum sesi olarak geçti.",
+    k6:'06 · Plan', h6:'Bloğunu bul, <em>koltuğuna</em> otur', p6:'Her blok numaralı. Aşağıdaki planda bloğa dokun, kamera sıralara iner. Bilet bilgini gir, koltuğundan sahaya bak.',
+    planKicker:'Koltuğunu bul', planH:'Tribünler, <em>blok blok</em>',
+    planP:'Tribünlerdeki her blok, arayacağın şekilde numaralı. Üzerine gelince okursun; dokununca kamera sıralarına iner.',
+    fig:'Şekil 02 — Plan görünümü', back:'Plana dön', finder:'Koltuğunu bul', fBlock:'Blok', fRow:'Sıra', fSeat:'Koltuk',
+    show:"3D'de göster", seatview:'Koltuğumdan sahaya bak', seatviewOff:'Koltuk görünümünden çık',
+    note:'Bu çizimdeki yaklaşık konumdur. Resmî koltuk numaralandırması farklı olabilir; biletindeki blok ve sırayı kullan.',
+    tribunes:'Tribünler', factsKicker:'Künye', factsH:"Seyrantepe'deki <em>ev</em>",
+    fOpen:'Açılış', fOpenV:'15 Ocak 2011', fOpenP:'İlk maç Ajax ile oynanan hazırlık maçı.', fCap:'Kapasite', fCapP:'Tamamı oturmalı ve çatı altında.',
+    fLoc:'Konum', fLocP:'Sarıyer, İstanbul. Ali Sami Yen Spor Kompleksi içinde.', fPitch:'Saha', fPitchP:'Doğal çim, pistsiz futbol stadı.',
+    foot:'Bağımsız bir taraftar projesidir; Galatasaray Spor Kulübü ile resmî bir bağı yoktur. 3D model ve blok numaraları temsilîdir. Maç saatleri değişebilir, kulübün duyurularını takip et.',
+    next:'Sıradaki', home:'RAMS Park',
+    sides:{bati:'Batı',dogu:'Doğu',kuzey:'Kuzey',guney:'Güney',kose:'Köşeler'},
+    tierName:{alt:'Alt kat',ust:'Üst kat'},
+    blocks:n=>`${n} blok`, seats:n=>`${n.toLocaleString('tr-TR')} koltuk`,
+    hover:(b)=>`Blok ${b.num} · ${b.sideName} · ${b.tierName} · ${b.rows.length} sıra`,
+    errBlock:'Böyle bir blok yok. Bu çizimde bloklar 101–132 (alt kat) ve 201–232 (üst kat).',
+    errRow:(b)=>`Blok ${b.num}'de 1–${b.rows.length} arası sıra var.`,
+    errSeat:(b,r)=>`Blok ${b.num}, sıra ${r}'de 1–${b.rows[r-1].count} arası koltuk var.`,
+    found:(b,r,s)=>`<b>Blok ${b.num} · Sıra ${r} · Koltuk ${s}</b> · ${b.sideName}, ${b.tierName.toLowerCase()}. Sahaya uzaklık yaklaşık ${b.dist(r)} m.`,
+    picked:(b)=>`<b>Blok ${b.num}</b> · ${b.sideName}, ${b.tierName.toLowerCase()} · ${b.rows.length} sıra. Sıra ve koltuğunu gir.`,
+    days:{
+      '10-29':y=>`29 Ekim Cumhuriyet Bayramı · ${y-1923}. yıl`, '11-10':y=>`10 Kasım · Atatürk'ü saygıyla anıyoruz`,
+      '04-23':y=>`23 Nisan Ulusal Egemenlik ve Çocuk Bayramı`, '05-19':y=>`19 Mayıs Atatürk'ü Anma, Gençlik ve Spor Bayramı`,
+      '08-30':y=>`30 Ağustos Zafer Bayramı · ${y-1922}. yıl`, '09-01':y=>`Galatasaray ${y-1905} yaşında · 1 Eylül 1905`,
+      '05-17':y=>`17 Mayıs 2000 · UEFA Kupası'nın ${y-2000}. yılı`, '01-15':y=>`RAMS Park ${y-2011} yaşında · 15 Ocak 2011`
+    },
+    months:['OCA','ŞUB','MAR','NİS','MAY','HAZ','TEM','AĞU','EYL','EKİ','KAS','ARA']
+  },
+  en: {
+    cta:'Find your seat', scroll:'Scroll', eyebrow:'Galatasaray SK · Seyrantepe, Istanbul', stadium:'Stadium',
+    heroP:"Galatasaray's home since 2011, where the Ali Sami Yen name lives on. Scroll down to lift the roof, open the stands and step onto the pitch.",
+    k1:'01 · Roof', h1:'The roof covers <em>every</em> seat', p1:'The pitch stays open to the sky and every fan sits under the roof. The noise hits it and comes straight back down.',
+    k2:'02 · Stands', h2:'Two tiers, one <em>unbroken</em> bowl', p2:'Lower and upper tiers wrap all four sides with no gaps in the corners. In this model the lower tier holds blocks 101–132 and the upper tier 201–232.',
+    k3:'03 · East stand', h3:'Across the pitch it reads <em>GALATASARAY</em>', p3:'Yellow seats among the red spell the club name. Behind both goals, North and South, you can read 1905.',
+    k4:'04 · Pitch', h4:'At grass level, <em>105 × 68</em>', p4:'No running track. The front row is a few steps from the touchline and the stands lean over the pitch.',
+    k5:'05 · Noise', p5:'Measured during the Fenerbahçe match on 18 March 2011, the crowd set a Guinness record for the loudest stadium roar at the time.',
+    k6:'06 · Plan', h6:'Find your block, <em>take your seat</em>', p6:'Every block is numbered. Tap a block on the plan below and the camera drops to its rows. Enter your ticket and look at the pitch from your seat.',
+    planKicker:'Find your seat', planH:'The stands, <em>block by block</em>',
+    planP:'Every block is numbered the way you will look for it. Hover to read it; tap and the camera drops to its rows.',
+    fig:'Figure 02 — Plan view', back:'Back to plan', finder:'Find your seat', fBlock:'Block', fRow:'Row', fSeat:'Seat',
+    show:'Show in 3D', seatview:'View from my seat', seatviewOff:'Leave seat view',
+    note:'This is the approximate position in this model. Official seat numbering may differ; use the block and row on your ticket.',
+    tribunes:'Stands', factsKicker:'Fact sheet', factsH:'Home in <em>Seyrantepe</em>',
+    fOpen:'Opened', fOpenV:'15 January 2011', fOpenP:'The first match was a friendly against Ajax.', fCap:'Capacity', fCapP:'All seated, all under the roof.',
+    fLoc:'Location', fLocP:'Sarıyer, Istanbul. Part of the Ali Sami Yen Sports Complex.', fPitch:'Pitch', fPitchP:'Natural grass, a football-only stadium.',
+    foot:'An independent fan project with no official connection to Galatasaray Sports Club. The 3D model and block numbers are illustrative. Kick-off times can change, so check the club\'s announcements.',
+    next:'Next', home:'RAMS Park',
+    sides:{bati:'West',dogu:'East',kuzey:'North',guney:'South',kose:'Corners'},
+    tierName:{alt:'Lower tier',ust:'Upper tier'},
+    blocks:n=>`${n} blocks`, seats:n=>`${n.toLocaleString('en-GB')} seats`,
+    hover:(b)=>`Block ${b.num} · ${b.sideName} · ${b.tierName} · ${b.rows.length} rows`,
+    errBlock:'There is no such block. In this model blocks run 101–132 (lower tier) and 201–232 (upper tier).',
+    errRow:(b)=>`Block ${b.num} has rows 1–${b.rows.length}.`,
+    errSeat:(b,r)=>`Block ${b.num}, row ${r} has seats 1–${b.rows[r-1].count}.`,
+    found:(b,r,s)=>`<b>Block ${b.num} · Row ${r} · Seat ${s}</b> · ${b.sideName}, ${b.tierName.toLowerCase()}. About ${b.dist(r)} m from the pitch.`,
+    picked:(b)=>`<b>Block ${b.num}</b> · ${b.sideName}, ${b.tierName.toLowerCase()} · ${b.rows.length} rows. Enter your row and seat.`,
+    days:{
+      '10-29':y=>`29 October Republic Day · ${y-1923}th year`, '11-10':y=>`10 November · Remembering Atatürk`,
+      '04-23':y=>`23 April National Sovereignty and Children's Day`, '05-19':y=>`19 May Commemoration of Atatürk, Youth and Sports Day`,
+      '08-30':y=>`30 August Victory Day`, '09-01':y=>`Galatasaray turns ${y-1905} · 1 September 1905`,
+      '05-17':y=>`17 May 2000 · ${y-2000} years since the UEFA Cup`, '01-15':y=>`RAMS Park turns ${y-2011} · 15 January 2011`
+    },
+    months:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']
+  }
+};
+
+// Sıradaki maçlar. Saatler TSİ; yeni maçları buraya ekle.
+const FIXTURES = [
+  { home:'KON', away:'GS',  at:'2026-10-30T17:00:00+03:00' },
+  { home:'GS',  away:'STU', at:'2026-11-03T20:45:00+03:00' },
+];
+
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch{ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch{} }
+};
+let lang = store.get('rp-lang') === 'en' ? 'en' : 'tr';
+const t = k => DICT[lang][k];
+
+/* =========================================================
+   Stadyum geometrisi
+   İç sınır: köşeleri yuvarlatılmış dikdörtgen. Her nokta (segment, u, d) ile tanımlanır:
+   u segment boyunca 0..1, d iç sınırdan dışa doğru metre.
+   x ekseni Kuzey(-)→Güney(+), z ekseni Doğu(-)→Batı(+).
+   ========================================================= */
+const A0 = 58, B0 = 40, R0 = 14, SX = A0 - R0, SZ = B0 - R0;
+const PI = Math.PI;
+const SEGS = [
+  { type:'s', side:'bati',  p0:[-SX, B0], p1:[SX, B0],  n:[0, 1],  blocks:6 },
+  { type:'c', side:'kose',  c:[SX, SZ],   a0:PI/2, a1:0,         blocks:3 },
+  { type:'s', side:'guney', p0:[A0, SZ],  p1:[A0, -SZ], n:[1, 0],  blocks:4 },
+  { type:'c', side:'kose',  c:[SX, -SZ],  a0:0, a1:-PI/2,        blocks:3 },
+  { type:'s', side:'dogu',  p0:[SX, -B0], p1:[-SX, -B0], n:[0, -1], blocks:6 },
+  { type:'c', side:'kose',  c:[-SX, -SZ], a0:-PI/2, a1:-PI,      blocks:3 },
+  { type:'s', side:'kuzey', p0:[-A0, -SZ], p1:[-A0, SZ], n:[-1, 0], blocks:4 },
+  { type:'c', side:'kose',  c:[-SX, SZ],  a0:-PI, a1:-3*PI/2,    blocks:3 },
+];
+function at(seg, u, d){
+  if (seg.type === 's'){
+    const x = seg.p0[0] + (seg.p1[0]-seg.p0[0])*u, z = seg.p0[1] + (seg.p1[1]-seg.p0[1])*u;
+    return [x + seg.n[0]*d, z + seg.n[1]*d, seg.n[0], seg.n[1]];
+  }
+  const a = seg.a0 + (seg.a1-seg.a0)*u, nx = Math.cos(a), nz = Math.sin(a), r = R0 + d;
+  return [seg.c[0] + nx*r, seg.c[1] + nz*r, nx, nz];
+}
+function segLen(seg, d){
+  return seg.type === 's' ? Math.hypot(seg.p1[0]-seg.p0[0], seg.p1[1]-seg.p0[1]) : (R0 + d) * Math.abs(seg.a1-seg.a0);
+}
+// Halka boyunca örnek noktalar (köşeler sık örneklenir)
+const LOOP = [];
+SEGS.forEach(seg => { const n = seg.type === 's' ? 1 : 16; for (let i = 0; i <= n; i++) LOOP.push([seg, i/n]); });
+// Halka üzerinde d derinliğinde eşit aralıklı noktalar
+function walkLoop(d, step, cb){
+  let carry = step/2;
+  for (const seg of SEGS){
+    const L = segLen(seg, d);
+    for (let s = carry; s < L; s += step) cb(seg, s/L);
+    carry = (carry - L) % step; if (carry < 0) carry += step;
+  }
+}
+// Düz zemindeki (x,z) noktasını (segment, u, d)'ye çevirir
+function locate(x, z){
+  const inX = Math.abs(x) > SX, inZ = Math.abs(z) > SZ;
+  if (inX && inZ){
+    const cx = Math.sign(x)*SX, cz = Math.sign(z)*SZ, d = Math.hypot(x-cx, z-cz) - R0;
+    let a = Math.atan2(z-cz, x-cx), si;
+    if (x > 0 && z > 0) si = 1; else if (x > 0) si = 3; else if (z < 0) si = 5; else { si = 7; if (a > 0) a -= 2*PI; }
+    const seg = SEGS[si];
+    return { si, u: THREE.MathUtils.clamp((a-seg.a0)/(seg.a1-seg.a0), 0, 1), d };
+  }
+  if (inX) return x > 0 ? { si:2, u:(SZ-z)/(2*SZ), d:x-A0 } : { si:6, u:(z+SZ)/(2*SZ), d:-x-A0 };
+  if (inZ) return z > 0 ? { si:0, u:(x+SX)/(2*SX), d:z-B0 } : { si:4, u:(SX-x)/(2*SX), d:-z-B0 };
+  return null;
+}
+
+const TIERS = [
+  { key:'alt', d0:3,  rows:26, depth:0.85, y0:0.9,  rise:0.42, first:101 },
+  { key:'ust', d0:29, rows:30, depth:0.8,  y0:16.5, rise:0.5,  first:201 },
+];
+TIERS.forEach(T => { T.dEnd = T.d0 + T.rows*T.depth; T.yEnd = T.y0 + (T.rows-1)*T.rise; T.yMid = (T.y0 + T.yEnd)/2; });
+
+/* ---------- yardımcılar ---------- */
+const col = h => new THREE.Color(h);
+class Builder {
+  constructor(){ this.pos = []; this.col = []; this.idx = []; }
+  // İki halka arasında şerit: fa/fb (seg,u) => [x,y,z]
+  strip(fa, fb, color){
+    const c = col(color), base = this.pos.length/3;
+    for (const [seg, u] of LOOP){ this.pos.push(...fa(seg,u), ...fb(seg,u)); this.col.push(c.r,c.g,c.b, c.r,c.g,c.b); }
+    for (let i = 0; i < LOOP.length-1; i++){ const a = base + i*2; this.idx.push(a, a+1, a+2, a+1, a+3, a+2); }
+  }
+  ring(dA, yA, dB, yB, color){
+    this.strip((s,u) => { const p = at(s,u,dA); return [p[0], yA, p[1]]; }, (s,u) => { const p = at(s,u,dB); return [p[0], yB, p[1]]; }, color);
+  }
+  mesh(mat){
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    g.setIndex(this.idx); g.computeVertexNormals();
+    return new THREE.Mesh(g, mat);
+  }
+}
+function canvasTex(w, h, draw){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+  return tx;
+}
+function drawTurkFlag(g, w, h){
+  g.fillStyle = '#E30A17'; g.fillRect(0, 0, w, h);
+  const G = h;
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(0.5*G, h/2, 0.25*G, 0, 2*PI); g.fill();
+  g.fillStyle = '#E30A17'; g.beginPath(); g.arc(0.5625*G, h/2, 0.2*G, 0, 2*PI); g.fill();
+  g.fillStyle = '#fff'; g.beginPath();
+  const cx = 0.5625*G + 0.2*G + 0.0833*G + 0.125*G, cy = h/2, R = 0.125*G, r = R*0.382;
+  for (let i = 0; i < 10; i++){ const a = PI + i*PI/5, rr = i%2 ? r : R; g.lineTo(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr); }
+  g.closePath(); g.fill();
+}
+
+/* =========================================================
+   Sahne
+   ========================================================= */
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8278, 1.55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(70, 120, 90); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xfff2e0, 0.45); fill.position.set(-80, 40, -60); scene.add(fill);
+
+const lam = (o={}) => new THREE.MeshLambertMaterial({ side:THREE.DoubleSide, ...o });
+
+// Zemin (tema renginden ışınsal geçiş)
+const groundMat = new THREE.MeshBasicMaterial({ transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:8, polygonOffsetUnits:8 });
+const ground = new THREE.Mesh(new THREE.CircleGeometry(190, 64), groundMat);
+ground.rotation.x = -PI/2; ground.position.y = -0.05; ground.renderOrder = -1; scene.add(ground);
+function paintGround(){
+  const cs = getComputedStyle(document.documentElement);
+  const c1 = cs.getPropertyValue('--ground').trim() || '#E7E4DF';
+  groundMat.map?.dispose();
+  groundMat.map = canvasTex(256, 256, (g, w, h) => {
+    const gr = g.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+    gr.addColorStop(0, c1); gr.addColorStop(0.62, c1); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  groundMat.needsUpdate = true;
+}
+
+// Saha dışı yeşil + saha dokusu
+{
+  const shape = new THREE.Shape();
+  LOOP.forEach(([s,u], i) => { const p = at(s,u,3); i ? shape.lineTo(p[0], -p[1]) : shape.moveTo(p[0], -p[1]); });
+  const apron = new THREE.Mesh(new THREE.ShapeGeometry(shape), lam({ color:0x4c8a3c }));
+  apron.rotation.x = -PI/2; scene.add(apron);
+  const S = 10;
+  const pitchTex = canvasTex(105*S + 40, 68*S + 40, (g, w, h) => {
+    const ox = 20, oy = 20;
+    for (let i = 0; i < 14; i++){ g.fillStyle = i%2 ? '#5d9e46' : '#67a94f'; g.fillRect(i*w/14, 0, w/14 + 1, h); }
+    g.strokeStyle = '#f4f4ef'; g.lineWidth = 2.4; g.save(); g.translate(ox, oy);
+    const L = 105*S, W = 68*S;
+    g.strokeRect(0, 0, L, W);
+    g.beginPath(); g.moveTo(L/2, 0); g.lineTo(L/2, W); g.stroke();
+    g.beginPath(); g.arc(L/2, W/2, 9.15*S, 0, 2*PI); g.stroke();
+    g.fillStyle = '#f4f4ef'; g.beginPath(); g.arc(L/2, W/2, 3, 0, 2*PI); g.fill();
+    for (const side of [0, 1]){
+      const x = side ? L : 0, dir = side ? -1 : 1;
+      g.strokeRect(side ? L - 16.5*S : 0, W/2 - 20.16*S, 16.5*S, 40.32*S);
+      g.strokeRect(side ? L - 5.5*S : 0, W/2 - 9.16*S, 5.5*S, 18.32*S);
+      g.beginPath(); g.arc(x + dir*11*S, W/2, 3, 0, 2*PI); g.fill();
+      g.beginPath(); g.arc(x + dir*11*S, W/2, 9.15*S, side ? PI - 0.93 : -0.93, side ? PI + 0.93 : 0.93); g.stroke();
+      for (const y of [0, W]){ g.beginPath(); g.arc(x, y, S, 0, 2*PI); g.stroke(); }
+    }
+    g.restore();
+  });
+  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(109, 72), new THREE.MeshLambertMaterial({ map:pitchTex }));
+  pitch.rotation.x = -PI/2; pitch.position.y = 0.03; scene.add(pitch);
+  // Kaleler
+  const white = lam({ color:0xffffff });
+  const net = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.35, side:THREE.DoubleSide });
+  for (const sx of [-1, 1]){
+    const g = new THREE.Group();
+    const post = new THREE.BoxGeometry(0.15, 2.44, 0.15);
+    for (const z of [-3.66, 3.66]){ const m = new THREE.Mesh(post, white); m.position.set(0, 1.22, z); g.add(m); }
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 7.47), white); bar.position.set(0, 2.44, 0); g.add(bar);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2.44), net); back.rotation.y = PI/2; back.position.set(sx*2, 1.22, 0); g.add(back);
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(2, 7.32), net); top.rotation.x = -PI/2; top.position.set(sx*1, 2.44, 0); g.add(top);
+    g.position.x = sx*52.5; scene.add(g);
+  }
+}
+
+// Tribün betonu (basamaklar)
+const bowl = new Builder();
+{
+  const tread = '#8f8b88', riser = '#6f6b69';
+  bowl.ring(2.4, 1.1, 3, 1.1, '#2b2a2e');                 // reklam panosu üstü
+  bowl.strip((s,u)=>{const p=at(s,u,2.4);return[p[0],0,p[1]]}, (s,u)=>{const p=at(s,u,2.4);return[p[0],1.1,p[1]]}, '#1f1e22');
+  for (const T of TIERS){
+    const front = T.key === 'alt' ? 0 : 14.2;
+    bowl.strip((s,u)=>{const p=at(s,u,T.d0);return[p[0],front,p[1]]}, (s,u)=>{const p=at(s,u,T.d0);return[p[0],T.y0,p[1]]}, T.key === 'alt' ? '#3a383c' : '#2d2c30');
+    for (let i = 0; i < T.rows; i++){
+      const d = T.d0 + i*T.depth, y = T.y0 + i*T.rise;
+      bowl.ring(d, y, d + T.depth, y, tread);
+      if (i < T.rows-1) bowl.strip((s,u)=>{const p=at(s,u,d+T.depth);return[p[0],y,p[1]]}, (s,u)=>{const p=at(s,u,d+T.depth);return[p[0],y+T.rise,p[1]]}, riser);
+    }
+  }
+  const L = TIERS[0], U = TIERS[1];
+  bowl.strip((s,u)=>{const p=at(s,u,L.dEnd);return[p[0],L.yEnd,p[1]]}, (s,u)=>{const p=at(s,u,L.dEnd);return[p[0],14.2,p[1]]}, '#24323a'); // loca camları
+  bowl.ring(L.dEnd, 14.2, U.d0, 14.2, '#b9b5b1');
+  bowl.strip((s,u)=>{const p=at(s,u,U.dEnd);return[p[0],U.yEnd,p[1]]}, (s,u)=>{const p=at(s,u,U.dEnd);return[p[0],35.5,p[1]]}, '#3a383c');
+  bowl.ring(U.dEnd, 35.5, 55, 35.5, '#d8d6d3');
+  scene.add(bowl.mesh(lam({ vertexColors:true })));
+}
+
+// Koltuklar (tek InstancedMesh) + blok verisi
+const BLOCKS = [];          // her blok: { num, tier, si, u0, u1, rows:[{start,count}], start, count, side }
+const seatPos = [];         // [x,y,z,nx,nz] * n
+const seatCol = [];
+{
+  const RED_A = col('#b51f33'), RED_B = col('#a31a2c'), YEL = col('#f7b80c');
+  // Yazı maskeleri: her düz kenar için piksel tablosu
+  const textMask = (text, w, h) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.font = `900 ${Math.round(h*0.86)}px "Arial Black","Helvetica Neue",Arial,sans-serif`;
+    const m = g.measureText(text).width, sx = Math.min(1, (w*0.84)/m);
+    g.save(); g.translate(w/2, h/2 + 1); g.scale(sx, 1); g.fillText(text, 0, 0); g.restore();
+    const data = g.getImageData(0, 0, w, h).data;
+    return (tx, ty) => { const x = Math.min(w-1, Math.max(0, Math.floor(tx*w))), y = Math.min(h-1, Math.max(0, Math.floor(ty*h))); return data[(y*w + x)*4 + 3] > 110; };
+  };
+  const TEXTS = { 'ust:dogu': textMask('GALATASARAY', 176, 30), 'ust:kuzey': textMask('1905', 104, 30), 'ust:guney': textMask('1905', 104, 30) };
+  for (const T of TIERS){
+    let num = T.first;
+    SEGS.forEach((seg, si) => {
+      const mask = TEXTS[`${T.key}:${seg.side}`];
+      for (let b = 0; b < seg.blocks; b++){
+        const u0 = b/seg.blocks, u1 = (b+1)/seg.blocks;
+        const block = { num:num++, tier:T, si, seg, u0, u1, rows:[], start:seatPos.length, side:seg.side };
+        for (let r = 0; r < T.rows; r++){
+          const d = T.d0 + r*T.depth + T.depth*0.55, y = T.y0 + r*T.rise;
+          const L = segLen(seg, d)*(u1-u0), usable = L - 1.2, n = Math.max(1, Math.floor(usable/0.5)), step = usable/n;
+          const row = { start:seatPos.length, count:n };
+          for (let k = 0; k < n; k++){
+            const u = u0 + (u1-u0)*(0.6 + (k+0.5)*step)/L;
+            const p = at(seg, u, d);
+            seatPos.push([p[0], y, p[1], p[2], p[3]]);
+            let c = r%2 ? RED_B : RED_A;
+            if (mask && mask(1-u, 1 - r/(T.rows-1))) c = YEL;
+            seatCol.push(c);
+          }
+          block.rows.push(row);
+        }
+        block.count = seatPos.length - block.start;
+        BLOCKS.push(block);
+      }
+    });
+  }
+}
+const SEATS = seatPos.length;
+const seatGeo = new THREE.BoxGeometry(0.46, 0.42, 0.4);
+const seats = new THREE.InstancedMesh(seatGeo, new THREE.MeshLambertMaterial(), SEATS);
+{
+  const o = new THREE.Object3D();
+  for (let i = 0; i < SEATS; i++){
+    const [x, y, z, nx, nz] = seatPos[i];
+    o.position.set(x, y + 0.24, z); o.rotation.set(0, Math.atan2(nx, nz), 0); o.updateMatrix();
+    seats.setMatrixAt(i, o.matrix); seats.setColorAt(i, seatCol[i]);
+  }
+  seats.instanceMatrix.needsUpdate = true; seats.frustumCulled = false;
+  scene.add(seats);
+}
+const baseColors = Float32Array.from(seats.instanceColor.array);
+
+// Merdivenler (blok sınırlarında açık renk basamaklar)
+{
+  const stepsList = [];
+  for (const B of BLOCKS){
+    for (let r = 0; r < B.tier.rows; r++){
+      const d = B.tier.d0 + r*B.tier.depth + B.tier.depth/2, y = B.tier.y0 + r*B.tier.rise;
+      stepsList.push([...at(B.seg, B.u0, d), y]);
+    }
+  }
+  const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1.05, 0.06, 0.84), lam({ color:0xe9e5df }), stepsList.length);
+  const o = new THREE.Object3D();
+  stepsList.forEach(([x, z, nx, nz, y], i) => { o.position.set(x, y + 0.03, z); o.rotation.set(0, Math.atan2(nx, nz), 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+  m.frustumCulled = false; scene.add(m);
+}
+
+// Dış cephe (soluklaşabilir grup)
+const facade = new THREE.Group();
+const facadeMats = [];
+{
+  const b = new Builder();
+  b.strip((s,u)=>{const p=at(s,u,55);return[p[0],0,p[1]]}, (s,u)=>{const p=at(s,u,55);return[p[0],35.5,p[1]]}, '#545b66');
+  b.strip((s,u)=>{const p=at(s,u,55.6);return[p[0],31.5,p[1]]}, (s,u)=>{const p=at(s,u,55.6);return[p[0],34.2,p[1]]}, '#A90432');
+  b.strip((s,u)=>{const p=at(s,u,55.6);return[p[0],30.6,p[1]]}, (s,u)=>{const p=at(s,u,55.6);return[p[0],31.5,p[1]]}, '#FDB912');
+  const mat = lam({ vertexColors:true, transparent:true }); facadeMats.push(mat);
+  facade.add(b.mesh(mat));
+  const ps = []; walkLoop(55.3, 4.6, (seg, u) => ps.push(at(seg, u, 55.3)));
+  const pm = lam({ color:0xe6e6e3, transparent:true }); facadeMats.push(pm);
+  const pillars = new THREE.InstancedMesh(new THREE.BoxGeometry(1.5, 30.6, 0.9), pm, ps.length);
+  const o = new THREE.Object3D();
+  ps.forEach(([x, z, nx, nz], i) => { o.position.set(x, 15.3, z); o.rotation.set(0, Math.atan2(nx, nz), 0); o.updateMatrix(); pillars.setMatrixAt(i, o.matrix); });
+  pillars.frustumCulled = false; facade.add(pillars);
+  // Bayraklar: Batı cephesinde iki Türk bayrağı ve sarı-kırmızı Galatasaray bayrağı
+  const tf = canvasTex(300, 200, drawTurkFlag);
+  const gs = canvasTex(200, 300, (g, w, h) => { g.fillStyle = '#FDB912'; g.fillRect(0, 0, w/2, h); g.fillStyle = '#A90432'; g.fillRect(w/2, 0, w/2, h); });
+  const flag = (tex, w, h, x) => {
+    const m = new THREE.MeshBasicMaterial({ map:tex, transparent:true, side:THREE.DoubleSide }); facadeMats.push(m);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); f.position.set(x, 18, B0 + 56.1); facade.add(f);
+  };
+  // Dikey asılan Türk bayrağı için doku döndürülür
+  tf.center.set(0.5, 0.5); tf.rotation = PI/2;
+  flag(tf, 14, 21, -22); flag(gs, 12, 18, 0); flag(tf, 14, 21, 22);
+  // Plaza ve taraftarlar
+  const plaza = new Builder(); plaza.ring(55, 0.02, 68, 0.02, '#cfcac3');
+  const plazaMat = lam({ vertexColors:true, transparent:true }); facadeMats.push(plazaMat);
+  facade.add(plaza.mesh(plazaMat));
+  const people = [];
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 380; i++){
+    const si = Math.floor(rnd()*8), u = rnd(), d = 58 + Math.pow(rnd(), 1.6)*34;
+    people.push(at(SEGS[si], u, d));
+  }
+  const pmat = lam({ color:0x2a2729, transparent:true }); facadeMats.push(pmat);
+  const crowd = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.26, 0.26, 1.75, 5), pmat, people.length);
+  people.forEach(([x, z], i) => { o.position.set(x, 0.9, z); o.rotation.set(0, 0, 0); o.updateMatrix(); crowd.setMatrixAt(i, o.matrix); });
+  crowd.frustumCulled = false; facade.add(crowd);
+}
+scene.add(facade);
+
+// Çatı (kaldırılabilir grup)
+const roof = new THREE.Group();
+const roofMats = [];
+{
+  const yIn = 38.2, yOut = 36.4, dIn = -2, dOut = 58;
+  const yAt = d => yIn + (yOut - yIn)*(d - dIn)/(dOut - dIn);
+  const b = new Builder();
+  b.ring(dIn, yIn, 8, yAt(8), '#e4e8ea');
+  b.ring(8, yAt(8), dOut, yOut, '#f6f5f2');
+  b.strip((s,u)=>{const p=at(s,u,dIn);return[p[0],yIn-1.2,p[1]]}, (s,u)=>{const p=at(s,u,dIn);return[p[0],yIn,p[1]]}, '#c9c9c6');
+  b.strip((s,u)=>{const p=at(s,u,dOut);return[p[0],yOut-1.6,p[1]]}, (s,u)=>{const p=at(s,u,dOut);return[p[0],yOut,p[1]]}, '#d9d8d4');
+  const mat = lam({ vertexColors:true, transparent:true }); roofMats.push(mat);
+  roof.add(b.mesh(mat));
+  const pts = [];
+  walkLoop(dOut, 5.5, (seg, u) => {
+    const a = at(seg, u, dIn), c = at(seg, u, dOut);
+    pts.push(a[0], yIn + 0.06, a[1], c[0], yOut + 0.06, c[1]);
+  });
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const lm = new THREE.LineBasicMaterial({ color:0xbab8b3, transparent:true }); roofMats.push(lm);
+  roof.add(new THREE.LineSegments(lg, lm));
+  const word = (text, color, w, h, x, z, rot) => {
+    const tx = canvasTex(1024, 160, (g, cw, ch) => {
+      g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `900 120px "Arial Black","Helvetica Neue",Arial,sans-serif`;
+      const m = g.measureText(text).width; g.save(); g.translate(cw/2, ch/2 + 6); g.scale(Math.min(1, cw*0.96/m), 1); g.fillText(text, 0, 0); g.restore();
+    });
+    const m = new THREE.MeshBasicMaterial({ map:tx, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }); roofMats.push(m);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    p.rotation.set(-PI/2, 0, rot); p.position.set(x, yAt(26) + 0.12, z); roof.add(p);
+  };
+  word('GALATASARAY', '#A90432', 86, 13.4, 0, -(B0 + 26), 0);
+  word('RAMS PARK', '#1b1a1c', 70, 10.9, 0, B0 + 26, 0);
+  word('1905', '#A90432', 30, 4.7, -(A0 + 26), 0, PI/2);
+  word('1905', '#A90432', 30, 4.7, A0 + 26, 0, PI/2);
+}
+scene.add(roof);
+
+// Seçili koltuk işareti
+const marker = new THREE.Group();
+{
+  const red = new THREE.MeshBasicMaterial({ color:0xA90432 }), yel = new THREE.MeshBasicMaterial({ color:0xFDB912 });
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.9, 20, 14), red); ball.position.y = 3.4;
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10), yel); dot.position.set(0, 3.4, 0); dot.scale.setScalar(1.02);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.2, 16), red); cone.rotation.x = PI; cone.position.y = 1.9;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 1.05, 32), yel); ring.rotation.x = -PI/2; ring.position.y = 0.5;
+  marker.add(ball, cone, ring); marker.visible = false; scene.add(marker);
+}
+
+/* =========================================================
+   Görüntüleyiciler
+   ========================================================= */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function makeView(canvas){
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  const camera = new THREE.PerspectiveCamera(22, 1, 1, 3000);
+  const v = { canvas, renderer, camera, w:1, h:1, dirty:true, visible:true };
+  new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect(); v.w = Math.max(1, r.width); v.h = Math.max(1, r.height);
+    renderer.setSize(v.w, v.h, false); camera.aspect = v.w/v.h; v.dirty = true; v.onResize?.();
+  }).observe(canvas);
+  new IntersectionObserver(([e]) => { v.visible = e.isIntersecting; if (v.visible) v.dirty = true; }).observe(canvas);
+  return v;
+}
+let story, plan;
+try {
+  story = makeView(document.getElementById('story-gl'));
+  plan = makeView(document.getElementById('plan-gl'));
+} catch (e) {
+  document.getElementById('stage').style.display = 'none';
+  document.getElementById('viewport').innerHTML = '<p style="padding:24px">WebGL bu cihazda açılamadı.</p>';
+}
+paintGround();
+
+// Kamera durumu: hedef + küresel konum (az: +x'ten +z'ye derece, el: derece)
+function fitDist(cam, radius){
+  const v = THREE.MathUtils.degToRad(cam.fov)/2, h = Math.atan(Math.tan(v)*cam.aspect);
+  return radius / Math.sin(Math.min(v, h));
+}
+function place(cam, s){
+  const az = THREE.MathUtils.degToRad(s.az), el = THREE.MathUtils.degToRad(s.el);
+  cam.fov = s.fov; cam.near = Math.max(0.3, s.dist*0.15);
+  cam.position.set(s.tgt[0] + s.dist*Math.cos(el)*Math.cos(az), s.tgt[1] + s.dist*Math.sin(el), s.tgt[2] + s.dist*Math.cos(el)*Math.sin(az));
+  cam.lookAt(s.tgt[0], s.tgt[1], s.tgt[2]);
+  cam.updateProjectionMatrix();
+}
+
+/* ---------- Hikâye: kaydırmaya bağlı anahtar kareler ---------- */
+const KEYS = [
+  { az:52, el:31, dist:'fit', k:1.14, tgt:[0, 6, 0],    fov:22, roof:0, facade:1 },
+  { az:66, el:40, dist:'fit', k:0.92, tgt:[0, 8, 0],    fov:22, roof:1, facade:1 },
+  { az:112,el:52, dist:'fit', k:0.78, tgt:[0, 8, 0],    fov:22, roof:1, facade:0 },
+  { az:90, el:17, dist:118,           tgt:[0, 20, -72], fov:32, roof:1, facade:0 },
+  { az:72, el:4,  dist:44,            tgt:[0, 2.2, 0],  fov:60, roof:1, facade:0 },
+  { az:0,  el:10, dist:74,            tgt:[0, 3, 0],    fov:56, roof:0, facade:0 },
+  { az:90, el:89.6, dist:'fit', k:0.86, tgt:[0, 0, 0],  fov:22, roof:1, facade:1 },
+];
+const track = document.getElementById('track');
+const dotEls = KEYS.map((_, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${i+1}`);
+  b.addEventListener('click', () => {
+    const el = document.querySelector(`.step[data-step="${i}"]`);
+    window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (i ? 0 : 80), behavior: reduced ? 'auto' : 'smooth' });
+  });
+  track.appendChild(b); return b;
+});
+let storyP = 0, lastDot = -1;
+const storyEl = document.getElementById('story');
+function readScroll(){
+  const r = storyEl.getBoundingClientRect(), span = r.height - innerHeight;
+  const p = THREE.MathUtils.clamp(-r.top / Math.max(1, span), 0, 1) * (KEYS.length - 1);
+  if (p !== storyP){ storyP = p; if (story) story.dirty = true; }
+  const di = Math.round(storyP);
+  if (di !== lastDot){ lastDot = di; dotEls.forEach((d, i) => { d.classList.toggle('on', i === di); d.classList.toggle('past', i < di); }); }
+}
+addEventListener('scroll', readScroll, { passive:true });
+addEventListener('resize', readScroll);
+const ease = x => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2;
+const lerp = THREE.MathUtils.lerp;
+function storyState(){
+  const cam = story.camera, i = Math.min(Math.floor(storyP), KEYS.length - 2), f = ease(storyP - i);
+  const A = KEYS[i], B = KEYS[i+1];
+  const dist = K => K.dist === 'fit' ? fitDist({ fov:K.fov, aspect:cam.aspect }, 112) * K.k : K.dist;
+  return {
+    az: lerp(A.az, B.az, f), el: lerp(A.el, B.el, f), fov: lerp(A.fov, B.fov, f),
+    dist: Math.exp(lerp(Math.log(dist(A)), Math.log(dist(B)), f)),
+    tgt: A.tgt.map((v, j) => lerp(v, B.tgt[j], f)),
+    roof: lerp(A.roof, B.roof, f), facade: lerp(A.facade, B.facade, f)
+  };
+}
+function setRoof(k){
+  roof.visible = k < 0.985;
+  roof.position.y = k*70;
+  roofMats.forEach(m => { m.opacity = 1 - k; m.depthWrite = k < 0.05 && !m.map; });
+}
+function setFacade(k){
+  facade.visible = k > 0.02;
+  facadeMats.forEach(m => { m.opacity = k; m.depthWrite = k > 0.95; });
+}
+function renderStory(){
+  const s = storyState(), cam = story.camera;
+  place(cam, s);
+  // Dar ekranda başlık üstte kaldığı için model aşağı kaydırılır, geniş ekranda sağa
+  const heroK = Math.max(0, 1 - storyP);
+  const wide = cam.aspect > 1.15;
+  const ox = wide ? -story.w*(0.13 + 0.05*heroK) : 0, oy = story.h*(wide ? -0.1*heroK : 0.08*(1-heroK) - 0.16*heroK);
+  cam.setViewOffset(story.w, story.h, ox, oy, story.w, story.h);
+  cam.updateProjectionMatrix();
+  setRoof(s.roof); setFacade(s.facade); marker.visible = false;
+  story.renderer.render(scene, cam);
+}
+
+/* ---------- Plan figürü ---------- */
+const labelsEl = document.getElementById('labels');
+const backBtn = document.getElementById('back');
+const hoverTip = document.getElementById('hovertip');
+const seatViewBtn = document.getElementById('seatview');
+const msg = document.getElementById('msg');
+let mode = 'plan';             // plan | block | seat | eye
+let hoverBlock = null, activeBlock = null, activeSeat = -1;
+let planCam = null, tween = null;
+
+const sideName = B => DICT[lang].sides[B.side];
+BLOCKS.forEach(B => {
+  B.center = (() => { const p = at(B.seg, (B.u0+B.u1)/2, (B.tier.d0 + B.tier.dEnd)/2); return [p[0], B.tier.yMid, p[1], p[2], p[3]]; })();
+  B.label = (() => { const p = at(B.seg, (B.u0+B.u1)/2, B.tier.key === 'alt' ? B.tier.d0 + 10 : B.tier.d0 + 13); return new THREE.Vector3(p[0], B.tier.key === 'alt' ? 6 : 24, p[1]); })();
+  // Ön sıradan çizgiye: kenarlarda ~6 m, kale arkasında ~5,5 m
+  B.dist = r => Math.round(B.tier.d0 + (r-1)*B.tier.depth + (B.side === 'kuzey' || B.side === 'guney' ? 5.5 : 6));
+  Object.defineProperty(B, 'sideName', { get(){ return sideName(B); } });
+  Object.defineProperty(B, 'tierName', { get(){ return DICT[lang].tierName[B.tier.key]; } });
+});
+const byNum = new Map(BLOCKS.map(B => [B.num, B]));
+
+const labelEls = BLOCKS.map(B => { const d = document.createElement('span'); d.className = 'bl'; d.textContent = B.num; labelsEl.appendChild(d); return d; });
+const sideLabels = [['kuzey', -36, 0], ['guney', 36, 0], ['dogu', 0, -27], ['bati', 0, 27]].map(([k, x, z]) => {
+  const d = document.createElement('span'); d.className = 'tl'; d.dataset.side = k; labelsEl.appendChild(d); return { d, v:new THREE.Vector3(x, 0.5, z) };
+});
+function paintSideLabels(){ sideLabels.forEach(s => s.d.textContent = DICT[lang].sides[s.d.dataset.side].toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-GB')); }
+
+function planHome(){
+  const cam = plan.camera;
+  const v = THREE.MathUtils.degToRad(20)/2, h = Math.atan(Math.tan(v)*cam.aspect);
+  const dist = Math.max((A0 + 57)/Math.tan(h), (B0 + 57)/Math.tan(v)) * 1.02 + 30;
+  return { pos:new THREE.Vector3(0, dist, 0.002*dist), tgt:new THREE.Vector3(0, 0, 0), fov:20 };
+}
+function blockShot(B){
+  const [x, y, z, nx, nz] = B.center, far = B.tier.key === 'alt' ? 46 : 52;
+  return { pos:new THREE.Vector3(x - nx*far, y + (B.tier.key === 'alt' ? 30 : 26), z - nz*far), tgt:new THREE.Vector3(x + nx*2, y - 2, z + nz*2), fov:34 };
+}
+function seatShot(i){
+  const [x, y, z, nx, nz] = seatPos[i];
+  return { pos:new THREE.Vector3(x - nx*24, y + 15, z - nz*24), tgt:new THREE.Vector3(x, y + 1, z), fov:34 };
+}
+function eyeShot(i){
+  const [x, y, z, nx, nz] = seatPos[i];
+  return { pos:new THREE.Vector3(x - nx*0.25, y + 1.2, z - nz*0.25), tgt:new THREE.Vector3(x*0.12, 0, z*0.12), fov:66 };
+}
+function applyCam(s){
+  const cam = plan.camera; cam.fov = s.fov; cam.near = Math.max(0.2, s.pos.distanceTo(s.tgt)*0.12);
+  cam.position.copy(s.pos); cam.lookAt(s.tgt); cam.updateProjectionMatrix();
+  planCam = { pos:s.pos.clone(), tgt:s.tgt.clone(), fov:s.fov };
+}
+function flyTo(s){
+  if (!plan) return;
+  if (reduced || !planCam){ applyCam(s); plan.dirty = true; return; }
+  tween = { from:{ pos:planCam.pos.clone(), tgt:planCam.tgt.clone(), fov:planCam.fov }, to:s, t0:performance.now(), dur:1100 };
+}
+function setMode(m){
+  mode = m;
+  backBtn.hidden = m === 'plan';
+  labelsEl.classList.toggle('off', m !== 'plan');
+  if (m === 'plan'){ hoverTip.hidden = true; }
+  if (m !== 'eye') seatViewBtn.textContent = t('seatview');
+  plan && (plan.dirty = true);
+}
+
+// Blok vurgusu
+function tintBlock(B, amt){
+  const arr = seats.instanceColor.array;
+  for (let i = B.start; i < B.start + B.count; i++){
+    for (let c = 0; c < 3; c++){ const v = baseColors[i*3+c]; arr[i*3+c] = amt ? v + (1 - v)*amt : v; }
+  }
+  seats.instanceColor.needsUpdate = true;
+}
+function paintSeat(i, on){
+  const arr = seats.instanceColor.array;
+  if (on){ arr[i*3] = 1; arr[i*3+1] = 1; arr[i*3+2] = 1; } else for (let c = 0; c < 3; c++) arr[i*3+c] = baseColors[i*3+c];
+  seats.instanceColor.needsUpdate = true;
+}
+function setHover(B){
+  if (B === hoverBlock) return;
+  if (hoverBlock && hoverBlock !== activeBlock) tintBlock(hoverBlock, 0);
+  hoverBlock = B;
+  if (B && B !== activeBlock) tintBlock(B, 0.45);
+  labelEls.forEach((el, i) => el.classList.toggle('hot', BLOCKS[i] === B));
+  hoverTip.hidden = !B || mode !== 'plan';
+  if (B) hoverTip.textContent = DICT[lang].hover(B);
+  if (activeSeat >= 0) paintSeat(activeSeat, true);
+  if (story) story.dirty = true; if (plan) plan.dirty = true;
+}
+function clearSelection(){
+  if (activeBlock) tintBlock(activeBlock, 0);
+  if (activeSeat >= 0) paintSeat(activeSeat, false);
+  activeBlock = null; activeSeat = -1; marker.visible = false; seatViewBtn.disabled = true;
+}
+function selectBlock(B){
+  clearSelection(); setHover(null);
+  activeBlock = B; tintBlock(B, 0.3);
+  setMode('block'); flyTo(blockShot(B));
+  document.getElementById('f-block').value = B.num;
+  setErr(null); msg.className = 'msg'; msg.innerHTML = DICT[lang].picked(B);
+}
+function selectSeat(B, r, s){
+  clearSelection(); setHover(null);
+  activeBlock = B; tintBlock(B, 0.08);
+  const i = B.rows[r-1].start + (s-1);
+  activeSeat = i; paintSeat(i, true);
+  const [x, y, z] = seatPos[i]; marker.position.set(x, y + 0.5, z); marker.visible = true;
+  seatViewBtn.disabled = false;
+  setMode('seat'); flyTo(seatShot(i));
+}
+function pick(cx, cy){
+  const r = plan.canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((cx - r.left)/r.width)*2 - 1, -((cy - r.top)/r.height)*2 + 1);
+  const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, plan.camera);
+  const o = ray.ray.origin, dir = ray.ray.direction;
+  for (const T of [TIERS[1], TIERS[0]]){
+    // Basamaklı yüzeye yaklaşmak için önce orta yükseklikte kesiştir, sonra o noktadaki sıra yüksekliğiyle bir kez düzelt
+    let y = T.yMid, hit = null;
+    for (let k = 0; k < 2; k++){
+      if (Math.abs(dir.y) < 1e-4) break;
+      const tt = (y - o.y)/dir.y; if (tt < 0) break;
+      const p = o.clone().addScaledVector(dir, tt), loc = locate(p.x, p.z);
+      if (!loc) { hit = null; break; }
+      hit = loc;
+      const row = THREE.MathUtils.clamp((loc.d - T.d0)/T.depth, 0, T.rows - 1);
+      y = T.y0 + row*T.rise;
+    }
+    if (hit && hit.d >= T.d0 - 0.3 && hit.d <= T.dEnd + 0.3){
+      const seg = SEGS[hit.si], k = Math.min(seg.blocks - 1, Math.floor(hit.u*seg.blocks));
+      return BLOCKS.find(B => B.tier === T && B.si === hit.si && B.u0 === k/seg.blocks);
+    }
+  }
+  return null;
+}
+if (plan){
+  plan.onResize = () => { if (mode === 'plan'){ applyCam(planHome()); } };
+  let down = null;
+  plan.canvas.addEventListener('pointermove', e => {
+    if (mode !== 'plan' || e.pointerType === 'touch') return;
+    const B = pick(e.clientX, e.clientY); setHover(B);
+    plan.canvas.style.cursor = B ? 'pointer' : 'default';
+  });
+  plan.canvas.addEventListener('pointerleave', () => setHover(null));
+  plan.canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  plan.canvas.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return;
+    const B = pick(e.clientX, e.clientY);
+    if (B) selectBlock(B);
+  });
+  backBtn.addEventListener('click', () => { clearSelection(); msg.textContent = ''; setMode('plan'); flyTo(planHome()); });
+}
+
+// Koltuk bulucu
+const fBlock = document.getElementById('f-block'), fRow = document.getElementById('f-row'), fSeat = document.getElementById('f-seat');
+function setErr(which){ ['block','row','seat'].forEach(k => document.getElementById('lb-' + k).classList.toggle('err', k === which)); }
+document.getElementById('finder').addEventListener('submit', e => {
+  e.preventDefault();
+  const B = byNum.get(parseInt(fBlock.value, 10)), r = parseInt(fRow.value, 10), s = parseInt(fSeat.value, 10);
+  const D = DICT[lang]; msg.className = 'msg err';
+  if (!B){ setErr('block'); msg.textContent = D.errBlock; return; }
+  if (!(r >= 1 && r <= B.rows.length)){ setErr('row'); msg.textContent = D.errRow(B); return; }
+  if (!(s >= 1 && s <= B.rows[r-1].count)){ setErr('seat'); msg.textContent = D.errSeat(B, r); return; }
+  setErr(null); msg.className = 'msg'; msg.innerHTML = D.found(B, r, s);
+  selectSeat(B, r, s);
+  document.getElementById('viewport').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block:'center' });
+});
+seatViewBtn.addEventListener('click', () => {
+  if (activeSeat < 0) return;
+  if (mode === 'eye'){ setMode('seat'); flyTo(seatShot(activeSeat)); return; }
+  setMode('eye'); seatViewBtn.textContent = t('seatviewOff'); flyTo(eyeShot(activeSeat));
+});
+
+// Tribün listesi
+function paintTribunes(){
+  const el = document.getElementById('tribunes'); el.innerHTML = '';
+  const D = DICT[lang];
+  ['bati','dogu','kuzey','guney','kose'].forEach(side => {
+    const list = BLOCKS.filter(B => B.side === side), seatsN = list.reduce((a, B) => a + B.count, 0);
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<span>${D.sides[side]}</span><small>${D.blocks(list.length)} · ${D.seats(seatsN)}</small>`;
+    b.addEventListener('click', () => {
+      const pickB = side === 'kose' ? byNum.get(108) : list.filter(B => B.tier.key === 'alt')[Math.floor(list.length/4)];
+      selectBlock(pickB);
+      document.getElementById('viewport').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block:'center' });
+    });
+    el.appendChild(b);
+  });
+  if (el.children.length % 2) el.lastChild.style.gridColumn = '1 / -1';
+}
+
+function updateLabels(){
+  if (mode !== 'plan') return;
+  const cam = plan.camera, w = plan.w, h = plan.h, v = new THREE.Vector3();
+  BLOCKS.forEach((B, i) => { v.copy(B.label).project(cam); labelEls[i].style.left = `${(v.x+1)/2*w}px`; labelEls[i].style.top = `${(1-v.y)/2*h}px`; });
+  sideLabels.forEach(s => { v.copy(s.v).project(cam); s.d.style.left = `${(v.x+1)/2*w}px`; s.d.style.top = `${(1-v.y)/2*h}px`; });
+}
+function renderPlan(){
+  setRoof(mode === 'eye' ? 0 : 1); setFacade(1);
+  marker.visible = activeSeat >= 0 && mode !== 'eye';
+  plan.renderer.render(scene, plan.camera);
+  updateLabels();
+}
+
+/* ---------- döngü ---------- */
+function tick(now){
+  if (tween && plan){
+    const k = Math.min(1, (now - tween.t0)/tween.dur), e = ease(k);
+    applyCam({ pos:tween.from.pos.clone().lerp(tween.to.pos, e), tgt:tween.from.tgt.clone().lerp(tween.to.tgt, e), fov:lerp(tween.from.fov, tween.to.fov, e) });
+    plan.dirty = true; if (k >= 1) tween = null;
+  }
+  if (story && story.dirty && story.visible){ story.dirty = false; renderStory(); }
+  if (plan && plan.dirty && plan.visible){ plan.dirty = false; renderPlan(); }
+  requestAnimationFrame(tick);
+}
+
+/* =========================================================
+   Dil, tema, şerit, özel günler
+   ========================================================= */
+function istParts(date){
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/Istanbul', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+  return Object.fromEntries(f.formatToParts(date).map(p => [p.type, p.value]));
+}
+function paintTicker(){
+  const el = document.getElementById('ticker'), now = Date.now();
+  const next = FIXTURES.find(f => new Date(f.at).getTime() + 2*3600e3 > now);
+  if (!next){ el.hidden = true; return; }
+  const p = istParts(new Date(next.at)), D = DICT[lang];
+  el.innerHTML = `<span>${D.next}</span><b>${next.home}–${next.away}</b><span>${+p.day} ${D.months[+p.month - 1]} ${p.hour}:${p.minute}</span>` +
+    (next.home === 'GS' ? `<span class="home">· ${D.home}</span>` : '');
+  el.hidden = false;
+}
+const starPts = Array.from({ length:10 }, (_, i) => { const a = PI + i*PI/5, r = i%2 ? 0.96 : 2.5; return `${(19.4 + Math.cos(a)*r).toFixed(2)},${(10 + Math.sin(a)*r).toFixed(2)}`; }).join(' ');
+const flagSvg = `<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#E30A17"/><circle cx="10" cy="10" r="5" fill="#fff"/><circle cx="11.25" cy="10" r="4" fill="#E30A17"/><polygon fill="#fff" points="${starPts}"/></svg>`;
+const gsSvg = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#FDB912"/><rect x="15" width="15" height="20" fill="#A90432"/></svg>';
+function paintSpecial(){
+  const p = istParts(new Date()), key = `${p.month}-${p.day}`, fn = DICT[lang].days[key], el = document.getElementById('special');
+  if (!fn){ el.hidden = true; return; }
+  const club = key === '09-01' || key === '05-17' || key === '01-15';
+  el.innerHTML = (club ? gsSvg : flagSvg) + `<span>${fn(+p.year)}</span>`;
+  el.hidden = false;
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = DICT[lang][el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = DICT[lang][el.dataset.i18nHtml]; });
+  document.getElementById('lang-tr').setAttribute('aria-pressed', lang === 'tr');
+  document.getElementById('lang-en').setAttribute('aria-pressed', lang === 'en');
+  if (mode === 'eye') seatViewBtn.textContent = t('seatviewOff');
+  paintTicker(); paintSpecial(); paintTribunes(); paintSideLabels();
+  if (hoverBlock) hoverTip.textContent = DICT[lang].hover(hoverBlock);
+  msg.textContent = '';
+  if (activeSeat >= 0 && activeBlock){
+    const B = activeBlock, ri = B.rows.findIndex(r => activeSeat >= r.start && activeSeat < r.start + r.count);
+    msg.innerHTML = DICT[lang].found(B, ri + 1, activeSeat - B.rows[ri].start + 1);
+  } else if (activeBlock) msg.innerHTML = DICT[lang].picked(activeBlock);
+}
+document.getElementById('lang-tr').addEventListener('click', () => { lang = 'tr'; store.set('rp-lang', 'tr'); applyLang(); });
+document.getElementById('lang-en').addEventListener('click', () => { lang = 'en'; store.set('rp-lang', 'en'); applyLang(); });
+
+const savedTheme = store.get('rp-theme');
+if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.dataset.theme = savedTheme;
+document.getElementById('theme').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; store.set('rp-theme', next);
+  paintGround(); if (story) story.dirty = true; if (plan) plan.dirty = true;
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { paintGround(); if (story) story.dirty = true; if (plan) plan.dirty = true; });
+
+applyLang();
+readScroll();
+if (plan) applyCam(planHome());
+setMode('plan');
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

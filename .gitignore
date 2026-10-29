@@ -14,3 +14,5 @@ pnpm-debug.log*
 next-env.d.ts
 
 .vercel
+
+ask-deepseek.ps1

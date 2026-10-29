@@ -4,3 +4,4 @@ out
 ask-deepseek.ps1
 specs
 .claude
+.model-backup

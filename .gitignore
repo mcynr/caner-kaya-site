@@ -1,6 +1,7 @@
 /node_modules
 /.next
 /out
+/.model-backup/
 .DS_Store
 *.pem
 npm-debug.log*

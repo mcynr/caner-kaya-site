@@ -20,7 +20,7 @@ type NewsListProps = {
 export default function NewsList({ items }: NewsListProps) {
   if (items.length === 0) {
     return (
-      <div className="ks-card p-8 text-center font-medium text-black/60">
+      <div className="ks-card p-8 text-center font-medium text-white/60">
         Şu anda haberlere ulaşılamıyor. Lütfen daha sonra tekrar deneyin.
       </div>
     );
@@ -43,9 +43,9 @@ export default function NewsList({ items }: NewsListProps) {
                   {item.title}
                 </a>
               </h3>
-              <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-5 text-xs font-semibold text-black/50">
+              <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-5 text-xs font-semibold text-white/50">
                 <span className="ks-chip py-1.5 text-xs">{item.source}</span>
-                <span className="rounded-full border border-black/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-black/45">
+                <span className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-white/45">
                   {item.category}
                 </span>
                 {formattedDate ? <time dateTime={item.date}>{formattedDate}</time> : null}

@@ -5,6 +5,8 @@ export const OG_HEIGHT = 630;
 
 type OgCardOptions = {
   bg: string;
+  /** Opsiyonel CSS background-image katmanı (örn. gün batımı gradyanı). */
+  backgroundImage?: string;
   ink: string;
   accent: string;
   kicker: string;
@@ -15,6 +17,7 @@ type OgCardOptions = {
 /** Tüm paylaşım görselleri için ortak kart üretir. Harici font indirmez. */
 export function renderOgCard({
   bg,
+  backgroundImage,
   ink,
   accent,
   kicker,
@@ -37,6 +40,7 @@ export function renderOgCard({
           flexDirection: "column",
           justifyContent: "space-between",
           backgroundColor: bg,
+          ...(backgroundImage ? { backgroundImage } : {}),
           color: ink,
           padding: "62px 76px",
         }}

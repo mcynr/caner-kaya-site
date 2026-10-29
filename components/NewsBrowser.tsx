@@ -93,10 +93,10 @@ export default function NewsBrowser({ items }: NewsBrowserProps) {
         <label htmlFor="news-search" className="sr-only">
           Haberlerde ara
         </label>
-        <div className="relative">
+        <div className="ks-glass relative rounded-full">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-6 top-1/2 h-5 w-5 -translate-y-1/2 text-black/35"
+            className="pointer-events-none absolute left-6 top-1/2 h-5 w-5 -translate-y-1/2 text-white/45"
           />
           <input
             id="news-search"
@@ -104,7 +104,7 @@ export default function NewsBrowser({ items }: NewsBrowserProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Başlıkta ara…"
-            className="ks-card w-full rounded-full bg-white/60 py-4 pl-14 pr-6 text-base font-semibold placeholder:font-medium placeholder:text-black/35 hover:translate-y-0 hover:rotate-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ks-ember"
+            className="w-full rounded-full bg-transparent py-4 pl-14 pr-6 text-base font-semibold text-[#F7F1EA] placeholder:font-medium placeholder:text-white/45 focus:outline-none"
           />
         </div>
       </div>
@@ -136,7 +136,7 @@ export default function NewsBrowser({ items }: NewsBrowserProps) {
         })}
       </div>
 
-      <p aria-live="polite" className="mt-6 text-sm font-bold text-black/55">
+      <p aria-live="polite" className="mt-6 text-sm font-bold text-white/55">
         {filtered.length} haber
       </p>
 
@@ -147,7 +147,7 @@ export default function NewsBrowser({ items }: NewsBrowserProps) {
           <NewsList items={[]} />
         ) : (
           <div className="ks-card p-8 text-center">
-            <p className="font-medium text-black/60">Aramanızla eşleşen haber bulunamadı.</p>
+            <p className="font-medium text-white/60">Aramanızla eşleşen haber bulunamadı.</p>
             {hasActiveFilters ? (
               <button type="button" onClick={clearFilters} className="ks-pill mt-5">
                 Filtreleri temizle

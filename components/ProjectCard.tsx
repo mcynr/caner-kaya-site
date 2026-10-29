@@ -19,7 +19,9 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
     index !== undefined && total !== undefined ? `${pad(index + 1)} / ${pad(total)}` : null;
 
   return (
-    <article className={`ks-card flex h-full flex-col p-7 md:p-9 ${style.surface} ${style.text}`}>
+    <article
+      className={`ks-card flex h-full flex-col p-7 shadow-[0_30px_60px_-30px_rgba(10,6,30,0.6)] md:p-9 ${style.surface} ${style.text}`}
+    >
       <div className="flex items-start justify-between gap-4">
         <span className={`grid h-14 w-14 place-items-center rounded-2xl ${style.accent} text-ink`}>
           <ProjectIcon slug={project.slug} className="h-6 w-6" />

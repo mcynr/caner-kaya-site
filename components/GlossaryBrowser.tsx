@@ -52,10 +52,10 @@ export default function GlossaryBrowser() {
         <label htmlFor="glossary-search" className="sr-only">
           Sözlükte ara
         </label>
-        <div className="relative">
+        <div className="ks-glass relative rounded-full">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-6 top-1/2 h-5 w-5 -translate-y-1/2 text-black/35"
+            className="pointer-events-none absolute left-6 top-1/2 h-5 w-5 -translate-y-1/2 text-white/45"
           />
           <input
             id="glossary-search"
@@ -63,7 +63,7 @@ export default function GlossaryBrowser() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Terim, açılım veya tanımda ara…"
-            className="ks-card w-full rounded-full bg-white/60 py-4 pl-14 pr-6 text-base font-semibold placeholder:font-medium placeholder:text-black/35 hover:translate-y-0 hover:rotate-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ks-ember"
+            className="w-full rounded-full bg-transparent py-4 pl-14 pr-6 text-base font-semibold text-[#F7F1EA] placeholder:font-medium placeholder:text-white/45 focus:outline-none"
           />
         </div>
       </div>
@@ -95,7 +95,7 @@ export default function GlossaryBrowser() {
         })}
       </div>
 
-      <p aria-live="polite" className="mt-6 text-sm font-bold text-black/55">
+      <p aria-live="polite" className="mt-6 text-sm font-bold text-white/55">
         {filtered.length} terim
       </p>
 
@@ -113,16 +113,16 @@ export default function GlossaryBrowser() {
                     <span className="ks-chip">{item.category}</span>
                   </div>
                   {item.full ? (
-                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-black/45">
+                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-white/45">
                       {item.full}
                     </p>
                   ) : null}
-                  <p className="mt-4 text-sm font-medium leading-relaxed text-black/65">
+                  <p className="mt-4 text-sm font-medium leading-relaxed text-white/65">
                     {item.definition}
                   </p>
                   {item.example ? (
-                    <p className="mt-auto pt-4 text-sm font-medium leading-relaxed text-black/55">
-                      <span className="font-extrabold text-ink">Örnek:</span> {item.example}
+                    <p className="mt-auto pt-4 text-sm font-medium leading-relaxed text-white/55">
+                      <span className="font-extrabold text-[#F7F1EA]">Örnek:</span> {item.example}
                     </p>
                   ) : null}
                 </article>
@@ -131,7 +131,7 @@ export default function GlossaryBrowser() {
           </ul>
         ) : (
           <div className="ks-card p-8 text-center">
-            <p className="font-medium text-black/60">Eşleşen terim yok.</p>
+            <p className="font-medium text-white/60">Eşleşen terim yok.</p>
             <button type="button" onClick={clearFilters} className="ks-pill mt-5">
               Filtreleri temizle
             </button>

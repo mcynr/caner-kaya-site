@@ -4,17 +4,19 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import { ArrowUpRight, Mail } from "lucide-react";
+import HeritageSection from "@/components/HeritageSection";
 import NewsList from "@/components/NewsList";
 import ProjectCard from "@/components/ProjectCard";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import { GLOSSARY } from "@/content/glossary";
 import { PROJECTS } from "@/content/projects";
 import type { NewsItem } from "@/lib/news-types";
 
 // 3D sahne yalnızca tarayıcıda çalışır (sunucuda WebGL yok)
 const PlaneScene = dynamic(() => import("./PlaneScene"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse rounded-[28px] bg-black/5" />,
+  loading: () => <div className="h-full w-full animate-pulse rounded-[28px] bg-white/5" />,
 });
 
 // ---- İçeriği buradan düzenleyin ----
@@ -38,7 +40,7 @@ type PortfolioPageProps = {
 
 export default function PortfolioPage({ news }: PortfolioPageProps) {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-cream text-ink">
+    <main className="min-h-screen overflow-x-hidden text-[#F7F1EA]">
       <SiteHeader />
 
       {/* Giriş */}
@@ -46,23 +48,23 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
         <motion.div variants={fadeUp} initial="hidden" animate="show">
           <p className="ks-kicker">{PROFILE.title}</p>
           <h1 className="ks-display mt-5 text-[clamp(2.9rem,7vw,5.4rem)]">
-            Operasyonu sadeleştiren araçlar<span className="text-ks-ember">.</span>
+            Operasyonu sadeleştiren araçlar<span className="text-[#FFB37A]">.</span>
           </h1>
-          <p className="mt-6 max-w-md text-lg font-medium leading-relaxed text-black/60">
+          <p className="mt-6 max-w-md text-lg font-medium leading-relaxed text-[color:var(--sky-muted)]">
             {PROFILE.intro}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/projeler" className="ks-pill">
               Projeleri gör
             </Link>
-            <Link href="/haberler" className="ks-pill">
+            <Link href="/haberler" className="ks-pill-ghost">
               Haberler
             </Link>
           </div>
         </motion.div>
 
         <motion.div
-          className="h-[360px] md:h-[460px]"
+          className="relative h-[360px] before:pointer-events-none before:absolute before:-inset-6 before:rounded-full before:bg-[radial-gradient(closest-side,rgba(255,190,130,0.35),rgba(255,190,130,0))] before:blur-[20px] before:content-[''] md:h-[460px]"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8 }}
@@ -70,6 +72,17 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
           <PlaneScene />
         </motion.div>
       </section>
+
+      {/* Ölçüm şeridi */}
+      <div className="mx-auto -mt-8 max-w-6xl px-6 pb-16">
+        <div className="ks-glass flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full px-6 py-3 text-[13px] font-bold text-white/90">
+          <span>{PROJECTS.length} Chrome uzantısı</span>
+          <span aria-hidden="true" className="text-[#FFB37A]">·</span>
+          <span>Her 30 dakikada güncel haber</span>
+          <span aria-hidden="true" className="text-[#FFB37A]">·</span>
+          <span>{GLOSSARY.length} havacılık terimi</span>
+        </div>
+      </div>
 
       {/* Projeler */}
       <section id="projeler" className="mx-auto max-w-6xl px-6 py-20">
@@ -101,12 +114,14 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
         </div>
       </section>
 
+      <HeritageSection />
+
       {/* Haberler */}
       <section id="haberler" className="mx-auto max-w-6xl px-6 py-20">
         <p className="ks-kicker">Haber akışı</p>
         <div className="mb-10 mt-3 flex flex-wrap items-end justify-between gap-4">
           <h2 className="ks-display max-w-3xl text-4xl md:text-6xl">
-            Son havacılık <span className="text-ks-ember">haberleri.</span>
+            Son havacılık <span className="text-[#FFB37A]">haberleri.</span>
           </h2>
           <Link
             href="/haberler"

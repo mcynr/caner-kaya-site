@@ -1,4 +1,5 @@
 import PortfolioPage from "@/components/PortfolioPage";
+import SkyPage from "@/components/SkyPage";
 import { getNews } from "@/lib/news";
 import { personJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -14,7 +15,9 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(personJsonLd()) }}
       />
-      <PortfolioPage news={news} />
+      <SkyPage>
+        <PortfolioPage news={news} />
+      </SkyPage>
     </>
   );
 }

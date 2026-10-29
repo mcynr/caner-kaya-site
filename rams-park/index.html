@@ -3,9 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>RAMS Park 3D</title>
+<title>gs.fan · RAMS Park 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="RAMS Park'ı 3D gez: çatıyı kaldır, tribünleri aç, bloğunu ve koltuğunu bul, koltuğundan sahaya bak.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23FDB912'/%3E%3Crect x='16' width='16' height='32' fill='%23A90432'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#A90432">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gs.fan/">
+<meta property="og:title" content="gs.fan · RAMS Park 3D">
+<meta property="og:description" content="Çatıyı kaldır, bloğunu bul, koltuğundan sahaya bak.">
+<meta property="og:image" content="https://gs.fan/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
@@ -50,7 +60,7 @@ button,input{font:inherit;color:inherit}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:700;letter-spacing:-.01em}
 .logo svg{width:40px;height:30px;flex:none}
 .logo span{font-size:15px}
-@media (max-width:520px){.logo span{display:none}}
+@media (max-width:420px){.logo span{display:none}}
 .seg{display:flex;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:8px;padding:3px}
 .seg button{border:0;background:none;padding:5px 9px;border-radius:6px;font-family:var(--f-mono);font-size:13px;cursor:pointer;letter-spacing:.06em}
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -169,7 +179,7 @@ footer p{margin:0;max-width:62ch}
 <body>
 <header class="top">
   <div class="bar gutter">
-    <a class="logo" href="#top" aria-label="RAMS Park 3D">
+    <a class="logo" href="#top" aria-label="gs.fan">
       <svg viewBox="0 0 40 30" aria-hidden="true">
         <ellipse cx="20" cy="17" rx="18" ry="11" fill="#A90432"/>
         <ellipse cx="20" cy="14.5" rx="18" ry="11" fill="#FDB912"/>
@@ -177,7 +187,7 @@ footer p{margin:0;max-width:62ch}
         <ellipse cx="20" cy="14.5" rx="8.6" ry="4.6" fill="#5FA048"/>
         <path d="M20 10v9" stroke="#fff" stroke-width=".8"/>
       </svg>
-      <span>RAMS Park</span>
+      <span>gs.fan</span>
     </a>
     <div class="seg" role="group" aria-label="Dil">
       <button type="button" id="lang-tr" aria-pressed="true">TR</button>
@@ -302,12 +312,12 @@ footer p{margin:0;max-width:62ch}
       </div>
       <div class="facts">
         <div class="fact"><span class="mono" data-i18n="fOpen">Açılış</span><strong data-i18n="fOpenV">15 Ocak 2011</strong><p data-i18n="fOpenP">İlk maç Ajax ile oynanan hazırlık maçı.</p></div>
-        <div class="fact"><span class="mono" data-i18n="fCap">Kapasite</span><strong>~52.000</strong><p data-i18n="fCapP">Tamamı oturmalı ve çatı altında.</p></div>
+        <div class="fact"><span class="mono" data-i18n="fCap">Kapasite</span><strong>~53.400</strong><p data-i18n="fCapP">Tamamı oturmalı ve çatı altında.</p></div>
         <div class="fact"><span class="mono" data-i18n="fLoc">Konum</span><strong>Seyrantepe</strong><p data-i18n="fLocP">Sarıyer, İstanbul. Ali Sami Yen Spor Kompleksi içinde.</p></div>
         <div class="fact"><span class="mono" data-i18n="fPitch">Saha</span><strong>105 × 68 m</strong><p data-i18n="fPitchP">Doğal çim, pistsiz futbol stadı.</p></div>
       </div>
       <div class="names" aria-label="Stadın adları">
-        <span>Türk Telekom Arena</span><span>Türk Telekom Stadyumu</span><span>Nef Stadyumu</span><span>RAMS Park</span>
+        <span>Türk Telekom Arena · 2011–2017</span><span>Türk Telekom Stadyumu · 2017–2021</span><span>Nef Stadyumu · 2021–2023</span><span>RAMS Park · 2023–</span>
       </div>
     </div>
   </section>

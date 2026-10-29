@@ -20,6 +20,7 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
 
   return (
     <article
+      data-surface="light"
       className={`ks-card flex h-full flex-col p-7 shadow-[0_30px_60px_-30px_rgba(10,6,30,0.6)] md:p-9 ${style.surface} ${style.text}`}
     >
       <div className="flex items-start justify-between gap-4">
@@ -43,18 +44,7 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
         {project.summary}
       </p>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        {project.tags.map((tag) => (
-          <span
-            key={tag}
-            className={`rounded-full border px-3 py-1 text-xs font-extrabold ${style.chip}`}
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-7 flex flex-wrap items-center gap-2">
+      <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link href={`/projeler/${project.slug}`} className="ks-pill px-5 py-2.5 text-sm">
           Detaylar
         </Link>
@@ -65,6 +55,7 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
         >
           İndir ↓
         </a>
+        <span className="text-[13px] font-semibold opacity-[0.65]">{project.fileLabel}</span>
       </div>
     </article>
   );

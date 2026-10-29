@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import SkyBackdrop from "@/components/SkyBackdrop";
+import SpecialDayLauncher from "@/components/special-day/SpecialDayLauncher";
 
 type SkyPageProps = {
   children: ReactNode;
@@ -11,6 +12,7 @@ export default function SkyPage({ children }: SkyPageProps) {
     <>
       <SkyBackdrop />
       <div className="ks-sky relative">{children}</div>
+      <SpecialDayLauncher />
     </>
   );
 }

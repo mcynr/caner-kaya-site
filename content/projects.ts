@@ -5,7 +5,7 @@ export type Project = {
   name: string;
   summary: string;
   description: string;
-  tags: string[];
+  fileLabel: string;
   download: string;
   version: string;
   palette: "sun" | "rose" | "sky" | "leaf" | "grape" | "ember";
@@ -28,7 +28,7 @@ export const PROJECTS: Project[] = [
       "Yolcu listesinden 18+ koltukları, INFT, WCH, CHLD ve refakatçileri tek tıkla sayan Chrome uzantısı.",
     description:
       "Yolcu listesindeki koltukları okur; 18. sıra ve gerisini, INFT, WCH ve CHLD kodlarını ve refakatçileri saniyesinde sayar. Sayım açık sekmede yapılır, hiçbir veri sunucuya gönderilmez.",
-    tags: ["Chrome MV3", "JavaScript", "WebGL"],
+    fileLabel: "Chrome uzantısı · ZIP · 2 KB",
     download: "/downloads/koltuk-sayaci-v2.zip",
     version: "2.0",
     palette: "sun",
@@ -50,7 +50,7 @@ export const PROJECTS: Project[] = [
       "Seçilen saat aralığındaki uçuşları getirip destinasyona göre filtreleyen, gate/zone/personel alanlarını dolduran Chrome uzantısı.",
     description:
       "Seçilen saat aralığındaki uçuşları getirir, destinasyona göre filtreler; gate, zone ve personel alanları doldurulup biçimlendirilmiş Excel olarak indirilir.",
-    tags: ["Chrome MV3", "ExcelJS", "Otomasyon"],
+    fileLabel: "Chrome uzantısı · ZIP · 259 KB",
     download: "/downloads/operasyon-ucus-plani-v8.zip",
     version: "8",
     palette: "sky",

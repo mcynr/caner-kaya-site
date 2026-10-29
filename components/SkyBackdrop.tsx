@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import PlaneSilhouette from "@/components/PlaneSilhouette";
 
 /** Deterministik sözde rastgele üretici (LCG) — sunucu ve tarayıcı aynı yıldızları üretir. */
 function createRandom(seed: number) {
@@ -63,38 +64,6 @@ const PLANES: Plane[] = [
   { width: 56, top: "30%", duration: 52, delay: -18, className: "ks-plane-2" },
   { width: 36, top: "12%", duration: 70, delay: -40, className: "ks-plane-3" },
 ];
-
-function PlaneSilhouette({ width }: { width: number }) {
-  return (
-    <svg
-      width={width}
-      viewBox="0 0 120 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      style={{
-        display: "block",
-        opacity: 0.85,
-        height: "auto",
-        filter: "drop-shadow(0 0 6px rgba(255,200,160,.45))",
-      }}
-      aria-hidden="true"
-    >
-      {/* Gövde */}
-      <path
-        d="M6 26C20 22 40 20 74 19C92 18.5 106 21 116 24C106 26 92 27.5 74 27C40 26.5 20 28 6 26Z"
-        fill="#FFF4EA"
-      />
-      {/* Üst kanat */}
-      <path d="M46 25L58 7L66 7L60 25Z" fill="#FFF4EA" />
-      {/* Alt kanat */}
-      <path d="M52 26L60 37L67 37L62 26Z" fill="#FFF4EA" />
-      {/* Kuyruk */}
-      <path d="M10 24L4 8L13 7L24 24Z" fill="#FFF4EA" />
-      {/* Yatay dengeleyici */}
-      <path d="M18 25L12 33L20 33L26 25Z" fill="#FFF4EA" />
-    </svg>
-  );
-}
 
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";

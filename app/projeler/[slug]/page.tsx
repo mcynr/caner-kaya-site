@@ -59,6 +59,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         {/* Proje kapağı */}
         <section className="px-6 pt-10">
           <div
+            data-surface="light"
             className={`mx-auto flex min-h-[calc(100vh-170px)] w-full max-w-6xl items-center rounded-[36px] ${style.surface} ${style.text} shadow-[0_30px_60px_-30px_rgba(10,6,30,0.6)]`}
           >
             <div className="w-full px-6 py-20 md:px-12">
@@ -80,8 +81,8 @@ export default function ProjectPage({ params }: ProjectPageProps) {
                 <a href={project.download} download className="ks-pill">
                   Uzantıyı indir ↓
                 </a>
-                <span className="text-sm font-bold opacity-60">
-                  v{project.version} · Chrome MV3
+                <span className="text-[13px] font-semibold opacity-[0.65]">
+                  {project.fileLabel}
                 </span>
               </div>
             </div>

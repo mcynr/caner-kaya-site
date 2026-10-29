@@ -9,7 +9,6 @@ import NewsList from "@/components/NewsList";
 import ProjectCard from "@/components/ProjectCard";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { GLOSSARY } from "@/content/glossary";
 import { PROJECTS } from "@/content/projects";
 import type { NewsItem } from "@/lib/news-types";
 
@@ -72,17 +71,6 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
           <PlaneScene />
         </motion.div>
       </section>
-
-      {/* Ölçüm şeridi */}
-      <div className="mx-auto -mt-8 max-w-6xl px-6 pb-16">
-        <div className="ks-glass flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full px-6 py-3 text-[13px] font-bold text-white/90">
-          <span>{PROJECTS.length} Chrome uzantısı</span>
-          <span aria-hidden="true" className="text-[#FFB37A]">·</span>
-          <span>Her 30 dakikada güncel haber</span>
-          <span aria-hidden="true" className="text-[#FFB37A]">·</span>
-          <span>{GLOSSARY.length} havacılık terimi</span>
-        </div>
-      </div>
 
       {/* Projeler */}
       <section id="projeler" className="mx-auto max-w-6xl px-6 py-20">

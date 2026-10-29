@@ -48,6 +48,10 @@ body {
     text-shadow: 0 2px 24px rgba(18, 14, 46, 0.45);
   }
 
+  .ks-sky [data-surface="light"] .ks-display {
+    text-shadow: none;
+  }
+
   /* "Sıvı cam" yüzey */
   .ks-glass,
   .ks-card {
@@ -275,5 +279,122 @@ body {
 
   .ks-plane-3 {
     left: 80%;
+  }
+}
+
+/* ---------- Özel günler ---------- */
+
+@keyframes ks-flag-sway {
+  from {
+    transform: rotateY(-7deg) rotateZ(-0.6deg);
+  }
+  to {
+    transform: rotateY(7deg) rotateZ(0.6deg);
+  }
+}
+
+.ks-flag-sway {
+  animation: ks-flag-sway 3.2s ease-in-out infinite alternate;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@keyframes ks-flag-light {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.ks-flag-light {
+  animation: ks-flag-light 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes ks-special-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(227, 10, 23, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px rgba(227, 10, 23, 0);
+  }
+}
+
+.ks-special-ring {
+  animation: ks-special-ring 2.4s ease-out infinite;
+}
+
+@keyframes ks-flyover {
+  0% {
+    transform: translateX(-100vw);
+  }
+  46.43% {
+    transform: translateX(100vw);
+  }
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+.ks-flyover {
+  position: absolute;
+  left: 0;
+  top: 9vh;
+  width: 100vw;
+  height: 190px;
+  pointer-events: none;
+  animation: ks-flyover 14s cubic-bezier(0.45, 0.05, 0.35, 1) 0.8s infinite both;
+  will-change: transform;
+}
+
+@keyframes ks-smoke-fade {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+  5% {
+    opacity: 0.9;
+  }
+  46.43% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+  60.71% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+.ks-smoke {
+  position: absolute;
+  top: calc(50% - 3px);
+  right: 100%;
+  width: 34vw;
+  height: 6px;
+  border-radius: 9999px;
+  filter: blur(4px);
+  opacity: 0.9;
+  transform-origin: right center;
+  animation: ks-smoke-fade 14s linear 0.8s infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-flag-sway {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .ks-flag-light,
+  .ks-special-ring,
+  .ks-flyover,
+  .ks-smoke {
+    animation: none !important;
+    display: none !important;
   }
 }

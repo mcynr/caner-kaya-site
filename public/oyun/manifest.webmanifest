@@ -1,0 +1,16 @@
+{
+  "name": "Yörünge",
+  "short_name": "Yörünge",
+  "description": "Üç yörünge arasında atla, kristal topla, kalkanlardan kaç.",
+  "lang": "tr",
+  "start_url": "/oyun",
+  "scope": "/oyun",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0d1030",
+  "theme_color": "#0d1030",
+  "icons": [
+    { "src": "/oyun/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/oyun/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -133,6 +133,23 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
         </div>
       </section>
 
+      {/* Oyun (public/oyun altında tek dosyalık sayfa; Link yerine düz bağlantı) */}
+      <section className="mx-auto max-w-6xl px-6 pb-20">
+        <div className="ks-card flex flex-wrap items-center justify-between gap-5 p-6 md:px-8">
+          <div>
+            <p className="text-lg font-extrabold leading-snug md:text-xl">
+              Yörünge: uçağınla üç yörünge arasında atla, kalkanlardan kaç.
+            </p>
+            <p className="mt-1 text-sm opacity-75">
+              Telefonda oynanır. Safari’de Paylaş → Ana Ekrana Ekle ile uygulama gibi açılır.
+            </p>
+          </div>
+          <a href="/oyun" className="ks-pill">
+            Oyunu oyna →
+          </a>
+        </div>
+      </section>
+
       {/* İletişim */}
       <section id="iletisim" className="mx-auto max-w-6xl px-6 py-20">
         <div className="rounded-[28px] bg-ks-ember p-8 text-ks-ember-ink md:p-14">

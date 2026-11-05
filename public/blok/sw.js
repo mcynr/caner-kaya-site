@@ -1,5 +1,5 @@
 /* Blok Ustası service worker: oyunu önbelleğe alır, internet yokken de açılır. */
-const CACHE = 'blok-v2';
+const CACHE = 'blok-v3';
 const FILES = [
   '/blok',
   '/blok/index.html',

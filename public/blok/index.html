@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Blok Ustası</title>
+<meta name="description" content="Parçaları 8x8 tahtaya yerleştir, satır ve sütunları doldurup patlat. Telefonda oynanan blok bulmacası.">
+<meta name="theme-color" content="#151831">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blok Ustası">
+<link rel="manifest" href="/blok/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/blok/icon-180.png">
+<link rel="icon" type="image/png" href="/blok/icon-192.png">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;overscroll-behavior:none}
+  body{
+    background:#090a14;
+    background-image:radial-gradient(120% 80% at 50% 0%,#2b3160 0%,#151831 45%,#090a14 100%);
+    background-attachment:fixed;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-touch-callout:none;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* Kısa ekranlarda tahta yüksekliğe sığsın diye genişlik ekran yüksekliğiyle de sınırlı */
+  .game{
+    width:min(96vw,460px,calc(100vh - 230px));
+    width:min(96vw,460px,calc(100dvh - 230px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    min-width:280px;
+    display:flex;flex-direction:column;gap:10px;padding:10px;position:relative;z-index:1;
+  }
+
+  /* ---------- Üst bilgi ---------- */
+  .hud{display:flex;gap:10px}
+  .stat{
+    flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+    border-radius:14px;padding:7px 14px;display:flex;flex-direction:column;align-items:center;
+  }
+  .label{font-size:10px;letter-spacing:2px;opacity:.6;font-weight:700}
+  .value{font-size:22px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+
+  /* ---------- Tahta ---------- */
+  .board{
+    display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+    gap:5px;padding:8px;aspect-ratio:1;width:100%;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+    border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+    touch-action:none;
+  }
+  .cell{border-radius:6px;background:rgba(255,255,255,.055);transition:background-color .1s}
+
+  .cell.filled,
+  .blk:not(.empty){
+    background-color:var(--c);
+    background-image:linear-gradient(155deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%);
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.28);
+  }
+  .cell.preview{
+    background-color:var(--c);opacity:.45;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.65);
+  }
+
+  @keyframes pop{0%{transform:scale(.65)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+  .cell.pop{animation:pop .22s ease-out}
+
+  @keyframes clearFlash{0%{transform:scale(1);opacity:1}100%{transform:scale(1.45);opacity:0}}
+  .cell.clearing{animation:clearFlash .22s ease-in forwards;z-index:2}
+
+  /* ---------- Parça haznesi ---------- */
+  .tray{
+    display:flex;justify-content:space-around;align-items:center;gap:6px;
+    min-height:112px;padding:8px;border-radius:16px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  }
+  .slot{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    min-height:92px;touch-action:none;cursor:grab;
+  }
+  .slot:active{cursor:grabbing}
+  .slot.dead{opacity:.35}
+
+  .piece{display:grid}
+  .blk{border-radius:4px}
+  .blk.empty{background:transparent;box-shadow:none}
+
+  /* ---------- Sürükleme hayaleti ---------- */
+  #ghost{
+    position:fixed;left:0;top:0;pointer-events:none;z-index:99;
+    filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));
+    will-change:transform;
+  }
+
+  .hint{
+    text-align:center;font-size:11.5px;line-height:1.5;opacity:.5;padding:0 6px 4px;
+  }
+  .hint b{opacity:.9}
+
+  /* ---------- Oyun sonu ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(6,8,18,.78);backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;z-index:200;
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+  .panel{
+    background:linear-gradient(180deg,#242a52,#161a33);
+    border:1px solid rgba(255,255,255,.12);border-radius:22px;
+    padding:26px 34px;text-align:center;min-width:250px;
+    box-shadow:0 24px 60px rgba(0,0,0,.6);
+    transform:scale(.9);transition:transform .25s;
+  }
+  .overlay.show .panel{transform:scale(1)}
+  .panel .emoji{font-size:38px;margin-bottom:4px}
+  .panel h2{margin:0 0 14px;font-size:24px}
+  .panel p{margin:6px 0;font-size:15px;opacity:.85}
+  .panel p b{font-size:19px;color:#ffd166}
+  #restart{
+    margin-top:18px;width:100%;padding:13px 26px;border:none;border-radius:14px;
+    background:linear-gradient(180deg,#5b8cff,#3b62e0);color:#fff;
+    font-size:16px;font-weight:800;letter-spacing:.5px;cursor:pointer;
+    box-shadow:0 6px 0 #2a45a8,0 10px 22px rgba(59,98,224,.5);
+    transition:transform .08s;
+  }
+  #restart:active{transform:translateY(3px);box-shadow:0 3px 0 #2a45a8}
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="hud">
+    <div class="stat"><span class="label">SKOR</span><span class="value" id="score">0</span></div>
+    <div class="stat"><span class="label">REKOR</span><span class="value" id="best">0</span></div>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div class="tray" id="tray"></div>
+
+  <div class="hint">
+    Parçayı sürükle &amp; bırak &nbsp;•&nbsp; Döndürmek için parçaya <b>dokun</b>,
+    <b>R</b> tuşuna bas veya <b>sağ tık</b>la
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <div class="emoji">🎉</div>
+    <h2>Oyun Bitti!</h2>
+    <p>Skor: <b id="finalScore">0</b></p>
+    <p>Rekor: <b id="finalBest">0</b></p>
+    <button id="restart">Tekrar Oyna</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   SABİTLER
+   ========================================================= */
+const SIZE = 8;
+
+const COLORS = [
+  '#f94144','#f3722c','#f8961e','#f9c74f','#90be6d',
+  '#43aa8b','#4d908e','#577590','#9b5de5','#f15bb5',
+  '#00bbf9','#00f5d4'
+];
+
+/* Taban şekiller (ağırlıklı) */
+const SHAPES = [
+  { m:[[1]],                       w: 6 },   // tek
+  { m:[[1,1]],                     w: 8 },   // yatay 2
+  { m:[[1],[1]],                   w: 8 },   // dikey 2
+  { m:[[1,1,1]],                   w: 8 },   // yatay 3
+  { m:[[1],[1],[1]],               w: 8 },   // dikey 3
+  { m:[[1,1,1,1]],                 w: 6 },   // yatay 4
+  { m:[[1],[1],[1],[1]],           w: 6 },   // dikey 4
+  { m:[[1,1,1,1,1]],               w: 3 },   // yatay 5
+  { m:[[1],[1],[1],[1],[1]],       w: 3 },   // dikey 5
+  { m:[[1,1],[1,1]],               w: 7 },   // kare 2x2
+  { m:[[1,1,1],[1,1,1]],           w: 5 },   // 2x3
+  { m:[[1,1],[1,1],[1,1]],         w: 5 },   // 3x2
+  { m:[[1,1,1],[1,1,1],[1,1,1]],   w: 2 },   // 3x3
+  { m:[[1,0],[1,0],[1,1]],         w: 6 },   // L
+  { m:[[1,1,1],[1,0,0]],           w: 6 },   // L
+  { m:[[1,1],[0,1],[0,1]],         w: 6 },   // L
+  { m:[[0,0,1],[1,1,1]],           w: 6 },   // L
+  { m:[[1,0],[1,1]],               w: 5 },   // küçük L
+  { m:[[1,1,1],[0,1,0]],           w: 5 },   // T
+  { m:[[1,1,0],[0,1,1]],           w: 4 },   // Z
+  { m:[[0,1,1],[1,1,0]],           w: 4 },   // S
+  { m:[[0,1,0],[1,1,1],[0,1,0]],   w: 3 }    // artı
+];
+
+const SAVE_KEY = 'bu_state';
+
+/* =========================================================
+   DURUM
+   ========================================================= */
+let board   = [];          // 8x8 → null | renk
+let tray    = [null,null,null];
+let score   = 0;
+let combo   = 0;
+let best    = 0;
+let busy    = false;
+let gameOver= false;
+let drag    = null;
+
+let cells   = [];
+let previewIdx = [];
+
+let _cw = 40, _gap = 5;    // tahta hücre ölçüleri
+
+/* =========================================================
+   DOM
+   ========================================================= */
+const boardEl   = document.getElementById('board');
+const trayEl    = document.getElementById('tray');
+const scoreEl   = document.getElementById('score');
+const bestEl    = document.getElementById('best');
+const overlay   = document.getElementById('overlay');
+const finalScore= document.getElementById('finalScore');
+const finalBest = document.getElementById('finalBest');
+const restartBtn= document.getElementById('restart');
+
+/* =========================================================
+   YARDIMCILAR
+   ========================================================= */
+function rotate(m){
+  const R = m.length, C = m[0].length;
+  const out = [];
+  for (let c = 0; c < C; c++){
+    const row = [];
+    for (let r = R - 1; r >= 0; r--) row.push(m[r][c]);
+    out.push(row);
+  }
+  return out;
+}
+
+function randomPiece(){
+  const total = SHAPES.reduce((s,x)=>s+x.w,0);
+  let r = Math.random()*total, pick = SHAPES[0];
+  for (const s of SHAPES){ r -= s.w; if (r <= 0){ pick = s; break; } }
+  return {
+    m: pick.m.map(row => row.slice()),
+    color: COLORS[(Math.random()*COLORS.length)|0]
+  };
+}
+
+function canPlaceAt(m, row, col){
+  for (let r=0;r<m.length;r++){
+    for (let c=0;c<m[r].length;c++){
+      if (!m[r][c]) continue;
+      const br = row+r, bc = col+c;
+      if (br<0||br>=SIZE||bc<0||bc>=SIZE) return false;
+      if (board[br][bc]) return false;
+    }
+  }
+  return true;
+}
+
+function canPlaceAnywhere(m){
+  for (let r=0;r<=SIZE-m.length;r++)
+    for (let c=0;c<=SIZE-m[0].length;c++)
+      if (canPlaceAt(m,r,c)) return true;
+  return false;
+}
+
+/* Parça herhangi bir yönde sığıyor mu */
+function pieceFits(p){
+  let m = p.m;
+  for (let i=0;i<4;i++){
+    if (canPlaceAnywhere(m)) return true;
+    m = rotate(m);
+  }
+  return false;
+}
+
+function anyMoveLeft(){
+  return tray.some(p => p && pieceFits(p));
+}
+
+function measureBoard(){
+  const rect = cells[0].getBoundingClientRect();
+  _cw  = rect.width;
+  _gap = parseFloat(getComputedStyle(boardEl).columnGap) || 5;
+}
+
+function boardOrigin(){
+  const r = cells[0].getBoundingClientRect();
+  return { x: r.left, y: r.top };
+}
+
+/* Titreşim (destekleyen telefonlarda) */
+function buzz(ms){
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e){}
+}
+
+/* =========================================================
+   KAYIT (uygulama kapanınca oyun kaldığı yerden devam eder)
+   ========================================================= */
+function saveState(){
+  try {
+    if (gameOver){ localStorage.removeItem(SAVE_KEY); return; }
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ board, tray, score, combo }));
+  } catch(e){}
+}
+
+function loadState(){
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!s || !Array.isArray(s.board) || s.board.length !== SIZE) return false;
+    if (!Array.isArray(s.tray) || s.tray.length !== 3) return false;
+    board = s.board.map(row => row.slice(0, SIZE));
+    tray  = s.tray;
+    score = Number(s.score) || 0;
+    combo = Number(s.combo) || 0;
+    if (tray.every(x => !x)) tray = [randomPiece(), randomPiece(), randomPiece()];
+    return true;
+  } catch(e){ return false; }
+}
+
+/* =========================================================
+   ÇİZİM
+   ========================================================= */
+function buildBoard(){
+  boardEl.innerHTML = '';
+  cells = [];
+  for (let i=0;i<SIZE*SIZE;i++){
+    const d = document.createElement('div');
+    d.className = 'cell';
+    boardEl.appendChild(d);
+    cells.push(d);
+  }
+}
+
+function updateBoard(popSet){
+  for (let r=0;r<SIZE;r++){
+    for (let c=0;c<SIZE;c++){
+      const i = r*SIZE + c;
+      const el = cells[i];
+      const v = board[r][c];
+      el.className = 'cell' + (v ? ' filled' : '');
+      if (v) el.style.setProperty('--c', v);
+      if (popSet && popSet.has(i)) el.classList.add('pop');
+    }
+  }
+}
+
+function makePieceEl(matrix, color, cellPx, gapPx){
+  const rows = matrix.length, cols = matrix[0].length;
+  const el = document.createElement('div');
+  el.className = 'piece';
+  el.style.gridTemplateColumns = `repeat(${cols},${cellPx}px)`;
+  el.style.gridTemplateRows    = `repeat(${rows},${cellPx}px)`;
+  el.style.gap = gapPx + 'px';
+  for (let r=0;r<rows;r++){
+    for (let c=0;c<cols;c++){
+      const d = document.createElement('div');
+      if (matrix[r][c]){
+        d.className = 'blk';
+        d.style.setProperty('--c', color);
+      } else {
+        d.className = 'blk empty';
+      }
+      el.appendChild(d);
+    }
+  }
+  return el;
+}
+
+function trayCellSize(){
+  const w = trayEl.clientWidth || 340;
+  const slotW = w/3 - 14;
+  return Math.max(9, Math.min(20, Math.floor((slotW - 12) / 5)));
+}
+
+function renderTray(){
+  const cs = trayCellSize();
+  trayEl.innerHTML = '';
+  tray.forEach((p, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    if (p){
+      if (!pieceFits(p)) slot.classList.add('dead');
+      slot.appendChild(makePieceEl(p.m, p.color, cs, 3));
+      slot.addEventListener('pointerdown', ev => startDrag(ev, i));
+    }
+    trayEl.appendChild(slot);
+  });
+}
+
+function updateHUD(){
+  scoreEl.textContent = score;
+  if (score > best){
+    best = score;
+    try { localStorage.setItem('bb_best', String(best)); } catch(e){}
+  }
+  bestEl.textContent = best;
+}
+
+/* =========================================================
+   ÖNİZLEME
+   ========================================================= */
+function clearPreview(){
+  for (const i of previewIdx){
+    cells[i].classList.remove('preview');
+    cells[i].style.removeProperty('--c');
+  }
+  previewIdx = [];
+}
+
+function showPreview(row, col){
+  clearPreview();
+  if (!drag) return;
+  const m = drag.piece.m;
+  const list = [];
+  for (let r=0;r<m.length;r++){
+    for (let c=0;c<m[r].length;c++){
+      if (!m[r][c]) continue;
+      list.push((row+r)*SIZE + (col+c));
+    }
+  }
+  for (const i of list){
+    cells[i].classList.add('preview');
+    cells[i].style.setProperty('--c', drag.piece.color);
+  }
+  previewIdx = list;
+}
+
+/* =========================================================
+   SÜRÜKLEME
+   ========================================================= */
+function startDrag(e, index){
+  if (busy || gameOver || drag || !tray[index]) return;
+  if (e.button !== undefined && e.button !== 0) return;
+  e.preventDefault();
+
+  measureBoard();
+
+  const p = tray[index];
+  const ghost = makePieceEl(p.m, p.color, _cw, _gap);
+  ghost.id = 'ghost';
+  document.body.appendChild(ghost);
+
+  const rows = p.m.length, cols = p.m[0].length;
+
+  drag = {
+    index, piece: p, ghost,
+    cw: _cw, gap: _gap,
+    w: cols*_cw + (cols-1)*_gap,
+    h: rows*_cw + (rows-1)*_gap,
+    startX: e.clientX, startY: e.clientY,
+    moved: false, target: null, lastEvent: e
+  };
+
+  positionDrag(e);
+
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
+}
+
+function positionDrag(e){
+  if (!drag) return;
+  drag.lastEvent = e;
+
+  const lift = (e.pointerType === 'touch') ? 55 : 12;
+  const x = e.clientX - drag.w/2;
+  const y = e.clientY - drag.h/2 - lift;
+
+  drag.ghost.style.transform = `translate3d(${x}px,${y}px,0)`;
+
+  const step = drag.cw + drag.gap;
+  const o = boardOrigin();
+  const col = Math.round((x - o.x) / step);
+  const row = Math.round((y - o.y) / step);
+
+  if (canPlaceAt(drag.piece.m, row, col)){
+    drag.target = { row, col };
+    showPreview(row, col);
+  } else {
+    drag.target = null;
+    clearPreview();
+  }
+}
+
+function onPointerMove(e){
+  if (!drag) return;
+  if (Math.abs(e.clientX - drag.startX) > 6 ||
+      Math.abs(e.clientY - drag.startY) > 6) drag.moved = true;
+  positionDrag(e);
+}
+
+function onPointerUp(){
+  window.removeEventListener('pointermove', onPointerMove);
+  window.removeEventListener('pointerup', onPointerUp);
+  window.removeEventListener('pointercancel', onPointerUp);
+
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+
+  d.ghost.remove();
+  clearPreview();
+
+  /* Hareket etmediyse → dokunma = döndür */
+  if (!d.moved){
+    rotatePiece(d.index);
+    return;
+  }
+
+  if (d.target) doPlace(d.index, d.target.row, d.target.col);
+  else renderTray();   // sürüklerken döndürüldüyse hazneyi güncelle
+}
+
+/* Sürükleme sırasında döndürme */
+function rotateDrag(){
+  if (!drag) return;
+  const p = drag.piece;
+  p.m = rotate(p.m);
+
+  const rows = p.m.length, cols = p.m[0].length;
+  const ghost = makePieceEl(p.m, p.color, drag.cw, drag.gap);
+  ghost.id = 'ghost';
+  drag.ghost.replaceWith(ghost);
+  drag.ghost = ghost;
+  drag.w = cols*drag.cw + (cols-1)*drag.gap;
+  drag.h = rows*drag.cw + (rows-1)*drag.gap;
+
+  positionDrag(drag.lastEvent);
+}
+
+function rotatePiece(i){
+  const p = tray[i];
+  if (!p) return;
+  p.m = rotate(p.m);
+  buzz(8);
+  renderTray();
+  saveState();
+}
+
+/* =========================================================
+   YERLEŞTİRME
+   ========================================================= */
+function doPlace(index, row, col){
+  const p = tray[index];
+  const m = p.m;
+  const pop = new Set();
+  let count = 0;
+
+  for (let r=0;r<m.length;r++){
+    for (let c=0;c<m[r].length;c++){
+      if (!m[r][c]) continue;
+      board[row+r][col+c] = p.color;
+      pop.add((row+r)*SIZE + (col+c));
+      count++;
+    }
+  }
+
+  tray[index] = null;
+  score += count;
+  buzz(10);
+
+  updateBoard(pop);
+  renderTray();
+  updateHUD();
+
+  /* Tam dolu satır / sütunları bul */
+  const fullRows = [], fullCols = [];
+  for (let r=0;r<SIZE;r++) if (board[r].every(v => v)) fullRows.push(r);
+  for (let c=0;c<SIZE;c++){
+    let full = true;
+    for (let r=0;r<SIZE;r++) if (!board[r][c]) { full = false; break; }
+    if (full) fullCols.push(c);
+  }
+
+  const totalLines = fullRows.length + fullCols.length;
+
+  if (totalLines > 0){
+    busy = true;
+    const clearing = new Set();
+    for (const r of fullRows) for (let c=0;c<SIZE;c++) clearing.add(r*SIZE+c);
+    for (const c of fullCols) for (let r=0;r<SIZE;r++) clearing.add(r*SIZE+c);
+
+    for (const i of clearing) cells[i].classList.add('clearing');
+
+    combo++;
+    score += totalLines * 10 * combo;
+    updateHUD();
+    buzz(totalLines > 1 ? [20,40,30] : 25);
+
+    /* Animasyon bitmeden uygulama kapanırsa satırlar silinmiş olarak kaydedilsin */
+    for (const i of clearing) board[(i/SIZE)|0][i%SIZE] = null;
+    saveState();
+
+    setTimeout(() => {
+      updateBoard();
+      busy = false;
+      finishTurn();
+    }, 230);
+  } else {
+    combo = 0;
+    finishTurn();
+  }
+}
+
+function finishTurn(){
+  if (tray.every(x => !x)) tray = [randomPiece(), randomPiece(), randomPiece()];
+  renderTray();
+  updateHUD();
+
+  if (!anyMoveLeft()) endGame();
+  saveState();
+}
+
+/* =========================================================
+   OYUN AKIŞI
+   ========================================================= */
+function newGame(){
+  board = Array.from({length:SIZE}, () => Array(SIZE).fill(null));
+  score = 0;
+  combo = 0;
+  tray = [randomPiece(), randomPiece(), randomPiece()];
+}
+
+function resetGame(){
+  newGame();
+  busy = false;
+  gameOver = false;
+  drag = null;
+
+  overlay.classList.remove('show');
+  updateBoard();
+  renderTray();
+  updateHUD();
+  saveState();
+}
+
+function endGame(){
+  gameOver = true;
+  finalScore.textContent = score;
+  finalBest.textContent  = best;
+  overlay.classList.add('show');
+  buzz([40,60,40]);
+}
+
+/* =========================================================
+   OLAYLAR
+   ========================================================= */
+window.addEventListener('keydown', e => {
+  if ((e.key === 'r' || e.key === 'R' || e.key === ' ')){
+    if (drag){ e.preventDefault(); rotateDrag(); }
+  }
+});
+
+window.addEventListener('contextmenu', e => {
+  e.preventDefault();   // uzun basınca açılan menüyü de engeller
+  if (drag) rotateDrag();
+});
+
+restartBtn.addEventListener('click', resetGame);
+
+/* Uygulama arka plana atılırken kaydet */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveState();
+});
+
+/* =========================================================
+   BAŞLAT
+   ========================================================= */
+try { best = Number(localStorage.getItem('bb_best')) || 0; } catch(e){ best = 0; }
+
+buildBoard();
+if (loadState()){
+  updateBoard();
+  renderTray();
+  updateHUD();
+  if (!anyMoveLeft()) endGame();
+} else {
+  resetGame();
+}
+
+/* Boyut değişince hazneyi yeniden ölçekle */
+window.addEventListener('resize', () => {
+  if (!drag) renderTray();
+});
+
+/* Çevrimdışı çalışma için service worker */
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/blok/sw.js', { scope: '/blok' }).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

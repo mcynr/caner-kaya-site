@@ -62,7 +62,7 @@
     border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
     touch-action:none;
   }
-  .cell{border-radius:6px;background:rgba(255,255,255,.055);transition:background-color .1s}
+  .cell{border-radius:6px;background:rgba(255,255,255,.055)}
 
   .cell.filled,
   .blk:not(.empty){
@@ -76,10 +76,10 @@
   }
 
   @keyframes pop{0%{transform:scale(.65)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
-  .cell.pop{animation:pop .22s ease-out}
+  .cell.pop{animation:pop .16s ease-out}
 
   @keyframes clearFlash{0%{transform:scale(1);opacity:1}100%{transform:scale(1.45);opacity:0}}
-  .cell.clearing{animation:clearFlash .22s ease-in forwards;z-index:2}
+  .cell.clearing{animation:clearFlash .2s ease-in forwards;z-index:2}
 
   /* ---------- Uçan puan yazıları ---------- */
   .float{
@@ -140,7 +140,6 @@
   /* ---------- Sürükleme hayaleti ---------- */
   #ghost{
     position:fixed;left:0;top:0;pointer-events:none;z-index:99;
-    filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));
     will-change:transform;
   }
 
@@ -162,7 +161,10 @@
     opacity:0;pointer-events:none;transition:opacity .25s;
     padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
   }
-  .overlay.show{opacity:1;pointer-events:auto}
+  .overlay{visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+  .overlay.show{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .2s}
+  /* Sürüklenen parçanın gölgesi: filter yerine her bloğa ucuz bir gölge */
+  #ghost .blk:not(.empty){box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.28),0 8px 14px rgba(0,0,0,.4)}
   .panel{
     background:linear-gradient(180deg,#242a52,#161a33);
     border:1px solid rgba(255,255,255,.12);border-radius:22px;
@@ -243,6 +245,34 @@
   .theme .nm{flex:1;font-weight:800;font-size:15px}
   .theme .st{font-size:12px;opacity:.8;font-weight:700}
   .theme.sel .st{color:#ffd166;opacity:1}
+
+  /* ---------- Sıralama ---------- */
+  .tabs{display:flex;gap:6px;margin:0 0 12px;padding:4px;border-radius:12px;background:rgba(255,255,255,.06)}
+  .tabs button{flex:1;padding:8px;border:none;border-radius:9px;background:transparent;color:#fff;
+    font-family:inherit;font-weight:800;font-size:13px;opacity:.6;cursor:pointer}
+  .tabs button.on{background:rgba(255,255,255,.14);opacity:1}
+  .lb{display:flex;flex-direction:column;gap:4px;min-height:120px;max-height:min(46vh,380px);overflow:auto;text-align:left}
+  .lb .r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+  .lb .r.me{background:rgba(255,209,102,.16);outline:1px solid rgba(255,209,102,.5)}
+  .lb .n{width:26px;text-align:center;font-weight:900;font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}
+  .lb .r:nth-child(1) .n,.lb .r:nth-child(2) .n,.lb .r:nth-child(3) .n{font-size:17px;opacity:1}
+  .lb .nm{flex:1;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb .sc{font-weight:900;font-size:15px;color:#ffd166;font-variant-numeric:tabular-nums}
+  .lb .msg{font-size:13px;opacity:.65;text-align:center;padding:34px 8px;line-height:1.5}
+  .myline{font-size:13px;opacity:.8;margin:10px 0 0}
+  .myline b{color:#ffd166}
+  .linkbtn{background:none;border:none;color:#9db7ff;font-family:inherit;font-size:13px;font-weight:700;
+    cursor:pointer;padding:6px;margin-top:4px;text-decoration:underline}
+  .namein{
+    width:100%;margin-top:6px;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(0,0,0,.25);color:#fff;font-family:inherit;font-size:17px;font-weight:700;text-align:center;
+    -webkit-user-select:text;user-select:text;outline:none;
+  }
+  .namein:focus{border-color:#7aa2ff}
+  .err{color:#ff8a7a;font-size:13px;font-weight:700;min-height:18px;margin:8px 0 0}
+  .lbnote{margin:12px 0 0;font-size:14px;font-weight:700;color:#cfe0ff;min-height:0}
+  .lbnote:empty{display:none}
+  .lbnote b{color:#ffd166}
 </style>
 </head>
 <body>
@@ -275,6 +305,7 @@
     <p>Skor: <b id="finalScore">0</b></p>
     <p>Rekor: <b id="finalBest">0</b></p>
     <div class="note" id="newTheme" style="margin-top:10px"></div>
+    <div class="lbnote" id="lbNote"></div>
     <button class="btn" id="restart">Tekrar Oyna</button>
     <button class="btn green" id="shareBtn">📤 Skorumu Paylaş</button>
     <button class="btn ghost" id="toMenu">Ana Menü</button>
@@ -289,6 +320,7 @@
     <p class="sub">Rekor: <b id="menuBest">0</b></p>
     <button class="btn green" id="continueBtn" hidden>Devam Et</button>
     <button class="btn" id="newGameBtn">Yeni Oyun</button>
+    <button class="btn ghost" id="lbBtn" style="margin-top:10px">🏆 Sıralama</button>
     <div class="row">
       <button class="btn ghost" id="statsBtn">📊 İstatistik</button>
       <button class="btn ghost" id="themesBtn">🎨 Temalar</button>
@@ -321,6 +353,30 @@
   </div>
 </div>
 
+<!-- Sıralama -->
+<div class="overlay" id="lbPanel">
+  <div class="panel wide">
+    <h2>🏆 Sıralama</h2>
+    <div class="tabs"><button data-tab="week" class="on">Bu Hafta</button><button data-tab="all">Tüm Zamanlar</button></div>
+    <div class="lb" id="lbList"></div>
+    <p class="myline" id="lbMe"></p>
+    <button class="linkbtn" id="lbName"></button>
+    <button class="btn ghost" data-back>Geri</button>
+  </div>
+</div>
+
+<!-- Ad girme -->
+<div class="overlay" id="namePanel">
+  <div class="panel wide">
+    <h2>Adın ne?</h2>
+    <p style="margin:-6px 0 8px;font-size:13px;opacity:.7">Sıralamada bu ad görünecek.</p>
+    <input class="namein" id="nameInput" maxlength="16" autocomplete="nickname" autocapitalize="words" enterkeyhint="done" placeholder="ör. Caner">
+    <p class="err" id="nameErr"></p>
+    <button class="btn" id="nameSave">Kaydet</button>
+    <button class="btn ghost" id="nameCancel">Vazgeç</button>
+  </div>
+</div>
+
 <script>
 /* =========================================================
    SABİTLER
@@ -328,6 +384,7 @@
 const SIZE = 8;
 const GAME_URL = location.origin + '/blok';
 const CLEAR_BONUS = 300;     // tahtayı tamamen temizleme bonusu
+const DRAG_GAIN = 1.2;       // dokunmatikte parçanın parmağa göre hızı
 
 /* Temalar: renkler sırayla parçalara atanır (parça rengi 1..12 arası bir numara olarak saklanır) */
 const THEMES = [
@@ -391,6 +448,8 @@ let previewIdx = [];
 let _cw = 40, _gap = 5;    // tahta hücre ölçüleri
 let bestAtStart = 0;       // oyun başındaki rekor (yeni rekor / yeni tema kontrolü için)
 let gameCombo = 0;         // bu oyundaki en uzun kombo
+let moves = [];            // [şekil, dönüş, satır, sütun] hamle kaydı
+let verifiable = true;     // eski sürümden kalan oyunlar sıralamaya gönderilemez
 
 /* =========================================================
    DOM
@@ -439,10 +498,12 @@ function colorOf(v){
 
 function randomPiece(){
   const total = SHAPES.reduce((s,x)=>s+x.w,0);
-  let r = Math.random()*total, pick = SHAPES[0];
-  for (const s of SHAPES){ r -= s.w; if (r <= 0){ pick = s; break; } }
+  let r = Math.random()*total, pick = 0;
+  for (let i=0;i<SHAPES.length;i++){ r -= SHAPES[i].w; if (r <= 0){ pick = i; break; } }
   return {
-    m: pick.m.map(row => row.slice()),
+    m: SHAPES[pick].m.map(row => row.slice()),
+    s: pick,          // şekil numarası ve dönüş sayısı: sunucu skoru bunlarla doğrular
+    rot: 0,
     color: 1 + ((Math.random()*12)|0)
   };
 }
@@ -766,7 +827,7 @@ $('themeList').addEventListener('click', e => {
    ========================================================= */
 function saveState(){
   if (gameOver){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} return; }
-  store(SAVE_KEY, JSON.stringify({ board, tray, score, combo, gameCombo }));
+  store(SAVE_KEY, JSON.stringify({ board, tray, score, combo, gameCombo, moves, verifiable }));
 }
 
 function loadState(){
@@ -779,6 +840,10 @@ function loadState(){
     score = Number(s.score) || 0;
     combo = Number(s.combo) || 0;
     gameCombo = Number(s.gameCombo) || 0;
+    moves = Array.isArray(s.moves) ? s.moves : [];
+    /* Hamle kaydı olmayan eski bir oyunsa sıralamaya gönderilemez */
+    verifiable = s.verifiable !== false && (Array.isArray(s.moves) || score === 0)
+      && tray.every(p => !p || p.s !== undefined);
     if (tray.every(x => !x)) tray = [randomPiece(), randomPiece(), randomPiece()];
     return true;
   } catch(e){ return false; }
@@ -936,7 +1001,8 @@ function startDrag(e, index){
     w: cols*_cw + (cols-1)*_gap,
     h: rows*_cw + (rows-1)*_gap,
     startX: e.clientX, startY: e.clientY,
-    moved: false, target: null, lastEvent: e
+    origin: boardOrigin(),
+    moved: false, target: null, lastEvent: e, raf: 0
   };
 
   positionDrag(e);
@@ -951,21 +1017,29 @@ function positionDrag(e){
   if (!drag) return;
   drag.lastEvent = e;
 
-  const lift = (e.pointerType === 'touch') ? 55 : 12;
-  const x = e.clientX - drag.w/2;
-  const y = e.clientY - drag.h/2 - lift;
+  /* Dokunmatikte parça parmaktan biraz hızlı gider: tahtaya daha az kaydırarak ulaşılır */
+  const touch = e.pointerType === 'touch';
+  const gain = touch ? DRAG_GAIN : 1;
+  const px = drag.startX + (e.clientX - drag.startX) * gain;
+  const py = drag.startY + (e.clientY - drag.startY) * gain;
+  const lift = touch ? 60 : 12;
+  const x = px - drag.w/2;
+  const y = py - drag.h/2 - lift;
 
   drag.ghost.style.transform = `translate3d(${x}px,${y}px,0)`;
 
   const step = drag.cw + drag.gap;
-  const o = boardOrigin();
+  const o = drag.origin;
   const col = Math.round((x - o.x) / step);
   const row = Math.round((y - o.y) / step);
 
+  const t = drag.target;
   if (canPlaceAt(drag.piece.m, row, col)){
-    drag.target = { row, col };
-    showPreview(row, col);
-  } else {
+    if (!t || t.row !== row || t.col !== col){
+      drag.target = { row, col };
+      showPreview(row, col);
+    }
+  } else if (t){
     drag.target = null;
     clearPreview();
   }
@@ -973,9 +1047,15 @@ function positionDrag(e){
 
 function onPointerMove(e){
   if (!drag) return;
-  if (Math.abs(e.clientX - drag.startX) > 6 ||
-      Math.abs(e.clientY - drag.startY) > 6) drag.moved = true;
-  positionDrag(e);
+  if (!drag.moved && (Math.abs(e.clientX - drag.startX) > 6 ||
+      Math.abs(e.clientY - drag.startY) > 6)) drag.moved = true;
+  drag.lastEvent = e;
+  /* Ekran yenilemesi başına en fazla bir kez konum hesapla */
+  if (!drag.raf) drag.raf = requestAnimationFrame(() => {
+    if (!drag) return;
+    drag.raf = 0;
+    positionDrag(drag.lastEvent);
+  });
 }
 
 function onPointerUp(){
@@ -986,6 +1066,9 @@ function onPointerUp(){
   if (!drag) return;
   const d = drag;
   drag = null;
+  cancelAnimationFrame(d.raf);
+  /* Bırakılan noktayı son hareketle güncelle (karede bir işleme yüzünden geride kalmasın) */
+  if (d.moved && d.lastEvent){ drag = d; positionDrag(d.lastEvent); drag = null; }
 
   d.ghost.remove();
   clearPreview();
@@ -1001,10 +1084,15 @@ function onPointerUp(){
 }
 
 /* Sürükleme sırasında döndürme */
+function turnPiece(p){
+  p.m = rotate(p.m);
+  p.rot = ((p.rot || 0) + 1) % 4;
+}
+
 function rotateDrag(){
   if (!drag) return;
   const p = drag.piece;
-  p.m = rotate(p.m);
+  turnPiece(p);
   sfx('rotate');
 
   const rows = p.m.length, cols = p.m[0].length;
@@ -1014,6 +1102,8 @@ function rotateDrag(){
   drag.ghost = ghost;
   drag.w = cols*drag.cw + (cols-1)*drag.gap;
   drag.h = rows*drag.cw + (rows-1)*drag.gap;
+  drag.target = null;
+  clearPreview();
 
   positionDrag(drag.lastEvent);
 }
@@ -1021,7 +1111,7 @@ function rotateDrag(){
 function rotatePiece(i){
   const p = tray[i];
   if (!p) return;
-  p.m = rotate(p.m);
+  turnPiece(p);
   buzz(8);
   sfx('rotate');
   renderTray();
@@ -1050,6 +1140,9 @@ function doPlace(index, row, col){
 
   tray[index] = null;
   score += count;
+  /* Hamle kaydı: sıralamaya gönderilen skoru sunucu bu kayıttan yeniden hesaplar */
+  if (p.s === undefined) verifiable = false;
+  else moves.push([p.s, p.rot || 0, row, col]);
   buzz(10);
   sfx('place');
 
@@ -1069,7 +1162,6 @@ function doPlace(index, row, col){
   const totalLines = fullRows.length + fullCols.length;
 
   if (totalLines > 0){
-    busy = true;
     const clearing = new Set();
     for (const r of fullRows) for (let c=0;c<SIZE;c++) clearing.add(r*SIZE+c);
     for (const c of fullCols) for (let r=0;r<SIZE;r++) clearing.add(r*SIZE+c);
@@ -1116,11 +1208,17 @@ function doPlace(index, row, col){
     saveStats();
     saveState();
 
+    /* Oyun beklemez: animasyon sürerken bir sonraki parça hemen alınabilir */
     setTimeout(() => {
-      updateBoard();
-      busy = false;
-      finishTurn();
-    }, 230);
+      for (const i of clearing){
+        const el = cells[i];
+        if (!el.classList.contains('clearing')) continue;
+        const v = board[(i/SIZE)|0][i%SIZE];
+        el.className = 'cell' + (v ? ' filled' : '');
+        if (v) el.style.setProperty('--c', colorOf(v));
+      }
+    }, 210);
+    finishTurn();
   } else {
     combo = 0;
     finishTurn();
@@ -1135,7 +1233,10 @@ function finishTurn(){
   renderTray();
   updateHUD();
 
-  if (!anyMoveLeft()) endGame();
+  if (!anyMoveLeft()){
+    gameOver = true;                 // girişleri hemen kapat, paneli animasyondan sonra göster
+    setTimeout(endGame, 350);
+  }
   saveState();
 }
 
@@ -1147,6 +1248,8 @@ function newGame(){
   score = 0;
   combo = 0;
   gameCombo = 0;
+  moves = [];
+  verifiable = true;
   tray = [randomPiece(), randomPiece(), randomPiece()];
 }
 
@@ -1181,6 +1284,7 @@ function endGame(){
   newThemeEl.classList.toggle('show', unlocked.length > 0);
 
   shareBtn.textContent = '📤 Skorumu Paylaş';
+  submitAfterGame();
   overlay.classList.add('show');
   buzz([40,60,40]);
   setTimeout(() => sfx(record ? 'record' : 'over'), 250);
@@ -1218,6 +1322,164 @@ shareBtn.addEventListener('click', async () => {
 });
 
 /* =========================================================
+   SIRALAMA (sunucu: /api/blok)
+   ========================================================= */
+const API = '/api/blok';
+const lbPanel   = $('lbPanel');
+const namePanel = $('namePanel');
+const nameInput = $('nameInput');
+const lbNote    = $('lbNote');
+
+/* Cihaza özel rastgele oyuncu kimliği */
+let playerId = read('bu_pid');
+if (!playerId){
+  playerId = (crypto.randomUUID ? crypto.randomUUID()
+    : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+  store('bu_pid', playerId);
+}
+let playerName = read('bu_name') || '';
+let lbEnabled = read('bu_lb') !== '0';   // sunucu hazır mı (son bilinen durum)
+let lbData = null, lbTab = 'week';
+let afterName = null;                    // ad kaydedilince yapılacak iş
+
+async function api(method, body){
+  const res = await fetch(method === 'GET' ? `${API}?id=${encodeURIComponent(playerId)}` : API, {
+    method,
+    headers: body ? { 'Content-Type':'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store'
+  });
+  const data = await res.json().catch(() => ({}));
+  if (data.enabled === false){ lbEnabled = false; store('bu_lb', '0'); }
+  else if (res.ok){ lbEnabled = true; store('bu_lb', '1'); }
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Bağlantı hatası'), { status: res.status, data });
+  return data;
+}
+
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderLb(msg){
+  const list = $('lbList'), me = $('lbMe');
+  document.querySelectorAll('#lbPanel .tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === lbTab));
+  $('lbName').textContent = playerName ? `Adın: ${playerName} ✏️` : 'Adını belirle ✏️';
+  if (msg){ list.innerHTML = `<div class="msg">${msg}</div>`; me.textContent = ''; return; }
+  const rows = lbData[lbTab] || [];
+  list.innerHTML = rows.length
+    ? rows.map(r => `<div class="r${r.me ? ' me' : ''}"><span class="n">${
+        r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank}</span><span class="nm">${
+        esc(r.name)}</span><span class="sc">${r.score}</span></div>`).join('')
+    : `<div class="msg">${lbTab === 'week' ? 'Bu hafta henüz skor yok.<br>İlk sen ol!' : 'Henüz skor yok. İlk sen ol!'}</div>`;
+  const mine = lbData.me && lbData.me[lbTab];
+  me.innerHTML = mine ? `Sen: <b>${mine.rank}.</b> sıra · <b>${mine.score}</b> puan`
+    : 'Bir oyun bitirince skorun buraya gelir.';
+}
+
+async function openLb(){
+  menuEl.classList.remove('show');
+  lbPanel.classList.add('show');
+  if (!lbData) renderLb('Yükleniyor…');
+  try {
+    lbData = await api('GET');
+    if (lbData.enabled === false) return renderLb('Sıralama henüz açılmadı.');
+    renderLb();
+    flushPending();
+  } catch(e){
+    renderLb(navigator.onLine === false ? 'İnternet yok. Bağlanınca tekrar dene.' : 'Sıralama şu an yüklenemedi.');
+  }
+}
+
+document.querySelectorAll('#lbPanel .tabs button').forEach(b => b.addEventListener('click', () => {
+  sfx('click'); lbTab = b.dataset.tab; if (lbData && lbData.enabled !== false) renderLb();
+}));
+
+/* --- Ad girme --- */
+function askName(then){
+  afterName = then || null;
+  nameInput.value = playerName;
+  $('nameErr').textContent = '';
+  namePanel.classList.add('show');
+  setTimeout(() => nameInput.focus(), 80);
+}
+
+async function saveName(){
+  const name = nameInput.value.replace(/\s+/g, ' ').trim();
+  if (name.length < 2 || name.length > 16 || !/^[\p{L}\p{N} _.\-]+$/u.test(name)){
+    $('nameErr').textContent = 'Ad 2-16 karakter olmalı (harf, rakam, boşluk).';
+    sfx('miss');
+    return;
+  }
+  sfx('click');
+  playerName = name;
+  store('bu_name', name);
+  nameInput.blur();
+  namePanel.classList.remove('show');
+  const then = afterName; afterName = null;
+  if (then) then();
+  else {
+    /* Sadece ad değişti: sunucuya bildir */
+    try { lbData = await api('POST', { id: playerId, name }); } catch(e){}
+    if (lbPanel.classList.contains('show') && lbData) renderLb();
+  }
+}
+
+$('nameSave').addEventListener('click', saveName);
+nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); });
+$('nameCancel').addEventListener('click', () => {
+  sfx('click'); nameInput.blur(); namePanel.classList.remove('show'); afterName = null;
+});
+$('lbName').addEventListener('click', () => { sfx('click'); askName(); });
+
+/* --- Skor gönderme ---
+   Biten oyun "bekleyen" olarak saklanır; internet yoksa sonra gönderilir. */
+function queueScore(){
+  if (!verifiable || score <= 0 || !moves.length) return false;
+  let pending = null;
+  try { pending = JSON.parse(read('bu_pending') || 'null'); } catch(e){}
+  if (!pending || score >= pending.score) store('bu_pending', JSON.stringify({ score, moves }));
+  return true;
+}
+
+let sending = false;
+async function flushPending(showResult){
+  if (sending || !playerName) return;
+  let pending = null;
+  try { pending = JSON.parse(read('bu_pending') || 'null'); } catch(e){}
+  if (!pending) return;
+  sending = true;
+  if (showResult) lbNote.textContent = '🏆 Sıralamaya gönderiliyor…';
+  try {
+    const data = await api('POST', { id: playerId, name: playerName, score: pending.score, moves: pending.moves });
+    try { localStorage.removeItem('bu_pending'); } catch(e){}
+    lbData = data;
+    if (showResult){
+      const w = data.me && data.me.week;
+      lbNote.innerHTML = w ? `🏆 Bu hafta <b>${w.rank}.</b> sıradasın` : '🏆 Sıralamaya eklendi';
+    }
+  } catch(e){
+    if (e.status === 422){ try { localStorage.removeItem('bu_pending'); } catch(_){} }
+    if (showResult) lbNote.textContent = e.status === 422 ? 'Bu skor sıralamaya eklenemedi.'
+      : navigator.onLine === false ? '📶 İnternet gelince sıralamaya gönderilecek.'
+      : (e.data && e.data.enabled === false) ? '' : 'Sıralamaya şu an gönderilemedi, sonra denenecek.';
+  } finally {
+    sending = false;
+  }
+}
+
+/* Oyun bitince çağrılır */
+function submitAfterGame(){
+  lbNote.textContent = '';
+  if (!lbEnabled || !queueScore()) return;
+  if (playerName){ flushPending(true); return; }
+  lbNote.innerHTML = '<button class="btn green" id="joinLb" style="margin-top:0">🏆 Sıralamaya Gir</button>';
+  $('joinLb').addEventListener('click', () => {
+    sfx('click');
+    askName(() => flushPending(true));
+  });
+}
+
+window.addEventListener('online', () => flushPending());
+
+/* =========================================================
    MENÜLER
    ========================================================= */
 let confirmTimer = null;
@@ -1227,6 +1489,8 @@ function showMenu(){
   overlay.classList.remove('show');
   statsPanel.classList.remove('show');
   themesPanel.classList.remove('show');
+  lbPanel.classList.remove('show');
+  namePanel.classList.remove('show');
   menuBest.textContent = best;
   continueBtn.hidden = !hasGameInProgress();
   resetConfirm();
@@ -1261,6 +1525,7 @@ newGameBtn.addEventListener('click', () => {
   setTimeout(() => sfx('deal'), 80);
 });
 
+$('lbBtn').addEventListener('click', () => { sfx('click'); openLb(); });
 $('statsBtn').addEventListener('click', () => {
   sfx('click'); renderStats();
   menuEl.classList.remove('show'); statsPanel.classList.add('show');
@@ -1318,6 +1583,9 @@ if (loadState() && anyMoveLeft()){
 }
 /* Açılışta her zaman ana menü gelir */
 showMenu();
+
+/* Sunucu hazır mı öğren; bekleyen skor varsa gönder */
+api('GET').then(d => { lbData = d; flushPending(); }).catch(() => {});
 
 /* Boyut değişince hazneyi yeniden ölçekle */
 window.addEventListener('resize', () => {

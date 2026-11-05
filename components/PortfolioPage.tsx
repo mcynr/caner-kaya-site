@@ -150,6 +150,23 @@ export default function PortfolioPage({ news }: PortfolioPageProps) {
         </div>
       </section>
 
+      {/* Blok Ustası (public/blok altında tek dosyalık sayfa) */}
+      <section className="mx-auto max-w-6xl px-6 pb-20">
+        <div className="ks-card flex flex-wrap items-center justify-between gap-5 p-6 md:px-8">
+          <div>
+            <p className="text-lg font-extrabold leading-snug md:text-xl">
+              Blok Ustası: parçaları yerleştir, satır ve sütunları patlat.
+            </p>
+            <p className="mt-1 text-sm opacity-75">
+              Ana ekrana eklenince uygulama gibi açılır, internetsiz de oynanır.
+            </p>
+          </div>
+          <a href="/blok" className="ks-pill">
+            Oyunu oyna →
+          </a>
+        </div>
+      </section>
+
       {/* İletişim */}
       <section id="iletisim" className="mx-auto max-w-6xl px-6 py-20">
         <div className="rounded-[28px] bg-ks-ember p-8 text-ks-ember-ink md:p-14">

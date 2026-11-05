@@ -1,0 +1,17 @@
+{
+  "name": "Blok Ustası",
+  "short_name": "Blok Ustası",
+  "description": "Parçaları tahtaya yerleştir, satır ve sütunları doldurup patlat.",
+  "lang": "tr",
+  "id": "/blok",
+  "start_url": "/blok",
+  "scope": "/blok",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#151831",
+  "theme_color": "#151831",
+  "icons": [
+    { "src": "/blok/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/blok/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,5 +1,5 @@
 /* Blok Ustası service worker: oyunu önbelleğe alır, internet yokken de açılır. */
-const CACHE = 'blok-v3';
+const CACHE = 'blok-v4';
 const FILES = [
   '/blok',
   '/blok/index.html',
@@ -25,6 +25,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  /* Sıralama gibi canlı veriler önbelleğe alınmaz */
+  const url = new URL(req.url);
+  if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
   e.respondWith(
     fetch(req)
       .then(res => {

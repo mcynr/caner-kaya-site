@@ -37,6 +37,13 @@
 
   /* ---------- Üst bilgi ---------- */
   .hud{display:flex;gap:10px}
+  .iconbtn{
+    flex:0 0 52px;border-radius:14px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.07);color:#fff;font-size:20px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .iconbtn:active{transform:scale(.94)}
+  .iconbtn svg{width:22px;height:22px}
   .stat{
     flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
     border-radius:14px;padding:7px 14px;display:flex;flex-direction:column;align-items:center;
@@ -120,20 +127,48 @@
   .panel h2{margin:0 0 14px;font-size:24px}
   .panel p{margin:6px 0;font-size:15px;opacity:.85}
   .panel p b{font-size:19px;color:#ffd166}
-  #restart{
-    margin-top:18px;width:100%;padding:13px 26px;border:none;border-radius:14px;
-    background:linear-gradient(180deg,#5b8cff,#3b62e0);color:#fff;
+  .panel .newbest{color:#ffd166;font-weight:800;font-size:15px;margin:-6px 0 8px;display:none}
+  .panel .newbest.show{display:block}
+
+  .btn{
+    display:block;margin-top:14px;width:100%;padding:13px 26px;border:none;border-radius:14px;
+    background:linear-gradient(180deg,#5b8cff,#3b62e0);color:#fff;font-family:inherit;
     font-size:16px;font-weight:800;letter-spacing:.5px;cursor:pointer;
     box-shadow:0 6px 0 #2a45a8,0 10px 22px rgba(59,98,224,.5);
     transition:transform .08s;
   }
-  #restart:active{transform:translateY(3px);box-shadow:0 3px 0 #2a45a8}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2a45a8}
+  .btn.green{background:linear-gradient(180deg,#4fd18b,#27a866);box-shadow:0 6px 0 #1b7a4a,0 10px 22px rgba(39,168,102,.45)}
+  .btn.green:active{box-shadow:0 3px 0 #1b7a4a}
+  .btn.ghost{
+    background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.14);
+    font-size:15px;padding:11px 20px;
+  }
+  .btn.ghost:active{box-shadow:none}
+  .btn.warn{background:linear-gradient(180deg,#ff7a6b,#e0483b);box-shadow:0 6px 0 #a8302a,0 10px 22px rgba(224,72,59,.45)}
+  .btn[hidden]{display:none}
+
+  /* ---------- Ana menü ---------- */
+  .menu .panel{width:min(86vw,320px);padding:30px 26px 26px}
+  .logo{display:grid;grid-template-columns:repeat(3,26px);gap:6px;justify-content:center;margin:0 auto 16px}
+  .logo i{width:26px;height:26px;border-radius:6px;background-color:var(--c);
+    background-image:linear-gradient(155deg,rgba(255,255,255,.4),rgba(255,255,255,0) 55%);
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+  .logo i.e{background:rgba(255,255,255,.08);box-shadow:none}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .logo i{animation:bob 2.4s ease-in-out infinite}
+  .menu h1{margin:0 0 4px;font-size:30px;letter-spacing:.5px}
+  .menu .sub{margin:0 0 6px;font-size:14px;opacity:.7}
+  .menu .sub b{color:#ffd166;opacity:1}
 </style>
 </head>
 <body>
 
 <div class="game">
   <div class="hud">
+    <button class="iconbtn" id="menuBtn" aria-label="Menü">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+    </button>
     <div class="stat"><span class="label">SKOR</span><span class="value" id="score">0</span></div>
     <div class="stat"><span class="label">REKOR</span><span class="value" id="best">0</span></div>
   </div>
@@ -151,9 +186,26 @@
   <div class="panel">
     <div class="emoji">🎉</div>
     <h2>Oyun Bitti!</h2>
+    <div class="newbest" id="newBest">🏆 Yeni rekor!</div>
     <p>Skor: <b id="finalScore">0</b></p>
     <p>Rekor: <b id="finalBest">0</b></p>
-    <button id="restart">Tekrar Oyna</button>
+    <button class="btn" id="restart">Tekrar Oyna</button>
+    <button class="btn ghost" id="toMenu">Ana Menü</button>
+  </div>
+</div>
+
+<div class="overlay menu show" id="menu">
+  <div class="panel">
+    <div class="logo">
+      <i style="--c:#f94144"></i><i style="--c:#f9c74f;animation-delay:.15s"></i><i style="--c:#00bbf9;animation-delay:.3s"></i>
+      <i style="--c:#9b5de5;animation-delay:.45s"></i><i class="e"></i><i style="--c:#90be6d;animation-delay:.6s"></i>
+      <i style="--c:#f15bb5;animation-delay:.75s"></i><i style="--c:#00f5d4;animation-delay:.9s"></i><i style="--c:#f3722c;animation-delay:1.05s"></i>
+    </div>
+    <h1>Blok Ustası</h1>
+    <p class="sub">Rekor: <b id="menuBest">0</b></p>
+    <button class="btn green" id="continueBtn" hidden>Devam Et</button>
+    <button class="btn" id="newGameBtn">Yeni Oyun</button>
+    <button class="btn ghost" id="soundBtn">🔊 Ses: Açık</button>
   </div>
 </div>
 
@@ -225,6 +277,16 @@ const overlay   = document.getElementById('overlay');
 const finalScore= document.getElementById('finalScore');
 const finalBest = document.getElementById('finalBest');
 const restartBtn= document.getElementById('restart');
+const toMenuBtn = document.getElementById('toMenu');
+const newBestEl = document.getElementById('newBest');
+const menuEl    = document.getElementById('menu');
+const menuBest  = document.getElementById('menuBest');
+const continueBtn = document.getElementById('continueBtn');
+const newGameBtn  = document.getElementById('newGameBtn');
+const soundBtn    = document.getElementById('soundBtn');
+const menuBtn     = document.getElementById('menuBtn');
+
+let bestAtStart = 0;       // oyun başındaki rekor (yeni rekor kontrolü için)
 
 /* =========================================================
    YARDIMCILAR
@@ -297,6 +359,82 @@ function boardOrigin(){
 /* Titreşim (destekleyen telefonlarda) */
 function buzz(ms){
   try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e){}
+}
+
+/* =========================================================
+   SES EFEKTLERİ (Web Audio ile üretilir, dosya gerekmez)
+   ========================================================= */
+let soundOn = true;
+try { soundOn = localStorage.getItem('bu_sound') !== '0'; } catch(e){}
+
+let actx = null;
+function audio(){
+  if (!actx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+/* iPhone'da ses ancak bir dokunuştan sonra açılabiliyor */
+window.addEventListener('pointerdown', () => { if (soundOn) audio(); }, { capture:true });
+
+function tone(freq, dur, { type='sine', vol=.18, at=0, slide=0 } = {}){
+  const ctx = audio(); if (!ctx) return;
+  const t = ctx.currentTime + at;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+
+const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98];
+
+function sfx(name, a=0, b=0){
+  if (!soundOn) return;
+  try {
+    switch (name){
+      case 'pick':   tone(520, .06, { type:'triangle', vol:.12, slide:120 }); break;
+      case 'rotate': tone(760, .05, { type:'square', vol:.05, slide:-200 }); break;
+      case 'place':
+        tone(190, .12, { type:'sine', vol:.32, slide:-90 });
+        tone(1200, .03, { type:'triangle', vol:.06 });
+        break;
+      case 'miss':   tone(160, .12, { type:'sawtooth', vol:.06, slide:-50 }); break;
+      case 'clear': {                 // a = satır sayısı, b = kombo
+        const base = Math.min(b - 1, 4);
+        const n = Math.min(3 + a, 6);
+        for (let i=0;i<n;i++)
+          tone(NOTES[Math.min(base + i, NOTES.length-1)], .16, { type:'triangle', vol:.16, at:i*.055 });
+        tone(NOTES[Math.min(base + n, NOTES.length-1)] * 2, .3, { type:'sine', vol:.08, at:n*.055 });
+        break;
+      }
+      case 'deal':
+        tone(660, .07, { type:'sine', vol:.08 });
+        tone(880, .07, { type:'sine', vol:.08, at:.06 });
+        tone(990, .09, { type:'sine', vol:.08, at:.12 });
+        break;
+      case 'over':
+        [392, 330, 262, 196].forEach((f,i) => tone(f, .28, { type:'triangle', vol:.15, at:i*.16 }));
+        break;
+      case 'record':
+        [523, 659, 784, 1047, 784, 1047].forEach((f,i) => tone(f, .2, { type:'triangle', vol:.15, at:i*.1 }));
+        break;
+      case 'click':  tone(900, .04, { type:'triangle', vol:.08 }); break;
+    }
+  } catch(e){}
+}
+
+function setSound(on){
+  soundOn = on;
+  try { localStorage.setItem('bu_sound', on ? '1' : '0'); } catch(e){}
+  soundBtn.textContent = on ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
 }
 
 /* =========================================================
@@ -458,6 +596,7 @@ function startDrag(e, index){
   };
 
   positionDrag(e);
+  sfx('pick');
 
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
@@ -514,7 +653,7 @@ function onPointerUp(){
   }
 
   if (d.target) doPlace(d.index, d.target.row, d.target.col);
-  else renderTray();   // sürüklerken döndürüldüyse hazneyi güncelle
+  else { sfx('miss'); renderTray(); }   // sürüklerken döndürüldüyse hazneyi güncelle
 }
 
 /* Sürükleme sırasında döndürme */
@@ -522,6 +661,7 @@ function rotateDrag(){
   if (!drag) return;
   const p = drag.piece;
   p.m = rotate(p.m);
+  sfx('rotate');
 
   const rows = p.m.length, cols = p.m[0].length;
   const ghost = makePieceEl(p.m, p.color, drag.cw, drag.gap);
@@ -539,6 +679,7 @@ function rotatePiece(i){
   if (!p) return;
   p.m = rotate(p.m);
   buzz(8);
+  sfx('rotate');
   renderTray();
   saveState();
 }
@@ -564,6 +705,7 @@ function doPlace(index, row, col){
   tray[index] = null;
   score += count;
   buzz(10);
+  sfx('place');
 
   updateBoard(pop);
   renderTray();
@@ -592,6 +734,7 @@ function doPlace(index, row, col){
     score += totalLines * 10 * combo;
     updateHUD();
     buzz(totalLines > 1 ? [20,40,30] : 25);
+    sfx('clear', totalLines, combo);
 
     /* Animasyon bitmeden uygulama kapanırsa satırlar silinmiş olarak kaydedilsin */
     for (const i of clearing) board[(i/SIZE)|0][i%SIZE] = null;
@@ -609,7 +752,10 @@ function doPlace(index, row, col){
 }
 
 function finishTurn(){
-  if (tray.every(x => !x)) tray = [randomPiece(), randomPiece(), randomPiece()];
+  if (tray.every(x => !x)){
+    tray = [randomPiece(), randomPiece(), randomPiece()];
+    setTimeout(() => sfx('deal'), 120);
+  }
   renderTray();
   updateHUD();
 
@@ -632,6 +778,7 @@ function resetGame(){
   busy = false;
   gameOver = false;
   drag = null;
+  bestAtStart = best;
 
   overlay.classList.remove('show');
   updateBoard();
@@ -642,11 +789,65 @@ function resetGame(){
 
 function endGame(){
   gameOver = true;
+  const record = score > bestAtStart && score > 0;
   finalScore.textContent = score;
   finalBest.textContent  = best;
+  newBestEl.classList.toggle('show', record);
   overlay.classList.add('show');
   buzz([40,60,40]);
+  setTimeout(() => sfx(record ? 'record' : 'over'), 250);
+  saveState();
 }
+
+/* Devam edilebilecek bir oyun var mı (tahta boş ve skor 0 değilse) */
+function hasGameInProgress(){
+  return !gameOver && (score > 0 || board.some(row => row.some(v => v)));
+}
+
+/* =========================================================
+   ANA MENÜ
+   ========================================================= */
+let confirmTimer = null;
+
+function showMenu(){
+  if (drag) onPointerUp();
+  overlay.classList.remove('show');
+  menuBest.textContent = best;
+  continueBtn.hidden = !hasGameInProgress();
+  resetConfirm();
+  menuEl.classList.add('show');
+}
+
+function hideMenu(){
+  menuEl.classList.remove('show');
+}
+
+function resetConfirm(){
+  clearTimeout(confirmTimer);
+  newGameBtn.classList.remove('warn');
+  newGameBtn.textContent = 'Yeni Oyun';
+}
+
+continueBtn.addEventListener('click', () => { sfx('click'); hideMenu(); });
+
+newGameBtn.addEventListener('click', () => {
+  sfx('click');
+  /* Süren bir oyun varsa yanlışlıkla silinmesin: ikinci dokunuşta başlat */
+  if (hasGameInProgress() && !newGameBtn.classList.contains('warn')){
+    newGameBtn.classList.add('warn');
+    newGameBtn.textContent = 'Kayıtlı oyun silinsin mi? Tekrar dokun';
+    confirmTimer = setTimeout(resetConfirm, 3000);
+    return;
+  }
+  resetConfirm();
+  resetGame();
+  hideMenu();
+  setTimeout(() => sfx('deal'), 80);
+});
+
+soundBtn.addEventListener('click', () => { setSound(!soundOn); sfx('click'); });
+menuBtn.addEventListener('click', () => { sfx('click'); showMenu(); });
+toMenuBtn.addEventListener('click', () => { sfx('click'); showMenu(); });
 
 /* =========================================================
    OLAYLAR
@@ -662,7 +863,7 @@ window.addEventListener('contextmenu', e => {
   if (drag) rotateDrag();
 });
 
-restartBtn.addEventListener('click', resetGame);
+restartBtn.addEventListener('click', () => { sfx('click'); resetGame(); setTimeout(() => sfx('deal'), 80); });
 
 /* Uygulama arka plana atılırken kaydet */
 document.addEventListener('visibilitychange', () => {
@@ -674,15 +875,18 @@ document.addEventListener('visibilitychange', () => {
    ========================================================= */
 try { best = Number(localStorage.getItem('bb_best')) || 0; } catch(e){ best = 0; }
 
+setSound(soundOn);
 buildBoard();
-if (loadState()){
+bestAtStart = best;
+if (loadState() && anyMoveLeft()){
   updateBoard();
   renderTray();
   updateHUD();
-  if (!anyMoveLeft()) endGame();
 } else {
   resetGame();
 }
+/* Açılışta her zaman ana menü gelir */
+showMenu();
 
 /* Boyut değişince hazneyi yeniden ölçekle */
 window.addEventListener('resize', () => {

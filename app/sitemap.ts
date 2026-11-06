@@ -37,11 +37,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     },
-    {
-      url: QMAN_URL,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
+    // Q Man kendi adresine taşındıysa o adresin site haritasında yer alır (middleware.ts)
+    ...(QMAN_URL.startsWith(`${SITE_URL}/`)
+      ? [{ url: QMAN_URL, changeFrequency: "weekly" as const, priority: 0.8 }]
+      : []),
     {
       url: `${SITE_URL}/blok`,
       changeFrequency: "monthly",

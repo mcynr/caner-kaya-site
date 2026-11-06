@@ -60,4 +60,4 @@ Vercel ortam değişkenleri:
 | Upstash Redis (`KV_REST_API_URL` / `KV_REST_API_TOKEN`) | Randevular burada tutulur (Blok Ustası ile aynı bağlantı). Yoksa form randevu talebini WhatsApp'tan gönderir. |
 | `QMAN_YONETIM_SIFRE` | `/qman/yonetim` paneli şifresi. |
 | `QMAN_KOLTUK` | Aynı saate alınabilecek randevu sayısı (koltuk/berber sayısı), varsayılan `4`. |
-| `NEXT_PUBLIC_QMAN_URL` | Siteye ayrı alan adı bağlanırsa (ör. `https://qmanhairclub.com`) canonical ve yapısal veri bu adresi kullanır. |
+| `NEXT_PUBLIC_QMAN_URL` | Siteye ayrı adres bağlanınca (ör. `https://qmanhairclub.vercel.app` ya da `https://qmanhairclub.com`) o adresin kökü. `middleware.ts` bu adreste kuaför sitesini `/qman` eki olmadan açar (`/`, `/randevu`, `/yonetim`), portfolyo sayfalarını ana sayfaya yönlendirir ve kendi `robots.txt` / `sitemap.xml` dosyalarını verir. Adres Vercel → Settings → Domains'ten projeye eklenmelidir. |

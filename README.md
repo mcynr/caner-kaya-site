@@ -44,3 +44,20 @@ Gerçek ZIP/CRX dosyalarını `public/downloads` klasörüne, mevcut bağlantıl
 Projeyi GitHub'a yükleyip Vercel'e bağlayabilir veya Vercel CLI ile yayınlayabilirsiniz. Yayınlama sonrası gerçek web bağlantısı oluşur.
 
 Vercel'de `NEXT_PUBLIC_SITE_URL` ortam değişkenini sitenin gerçek adresiyle tanımlayın (ör. `https://canerkaya.example`). Bu değer; canonical bağlantılar, Open Graph görselleri, site haritası ve robots.txt içindeki mutlak adreslerde kullanılır. Tanımlanmazsa `http://localhost:3000` varsayılır.
+
+## Q Man Hair Club (`/qman`)
+
+Ordu'daki erkek kuaförü için randevulu tanıtım sitesi. İşletme bilgileri, hizmetler, süreler, fiyatlar ve çalışma saatleri tek dosyada: `lib/qman.ts`. Fotoğraflar `public/qman/` altında (her biri 1200 px ve 640 px `-sm` sürümüyle).
+
+- `/qman`: site (hizmetler, online randevu, Google yorumları, Instagram, harita). Google için `HairSalon` yapısal verisi ve site haritası kaydı vardır.
+- `/qman/randevu?id=…&token=…`: müşterinin kendi randevusunu görüp iptal ettiği sayfa (bağlantı randevu sonrası verilir).
+- `/qman/yonetim`: işletmenin günlük randevu listesi; şifreyle girilir, randevu iptal edilebilir.
+
+Vercel ortam değişkenleri:
+
+| Değişken | Açıklama |
+|---|---|
+| Upstash Redis (`KV_REST_API_URL` / `KV_REST_API_TOKEN`) | Randevular burada tutulur (Blok Ustası ile aynı bağlantı). Yoksa form randevu talebini WhatsApp'tan gönderir. |
+| `QMAN_YONETIM_SIFRE` | `/qman/yonetim` paneli şifresi. |
+| `QMAN_KOLTUK` | Aynı saate alınabilecek randevu sayısı (koltuk/berber sayısı), varsayılan `4`. |
+| `NEXT_PUBLIC_QMAN_URL` | Siteye ayrı alan adı bağlanırsa (ör. `https://qmanhairclub.com`) canonical ve yapısal veri bu adresi kullanır. |

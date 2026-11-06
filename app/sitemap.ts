@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { PROJECTS } from "@/content/projects";
+import { QMAN_URL } from "@/lib/qman-seo";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -35,6 +36,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/oyun`,
       changeFrequency: "monthly",
       priority: 0.5,
+    },
+    {
+      url: QMAN_URL,
+      changeFrequency: "weekly",
+      priority: 0.8,
     },
     {
       url: `${SITE_URL}/blok`,

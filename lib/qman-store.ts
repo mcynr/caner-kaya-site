@@ -25,10 +25,13 @@ export type Booking = {
   createdAt: number;
 };
 
-/** Aynı anda kaç müşteri alınabilir (koltuk / berber sayısı). Vercel'de QMAN_KOLTUK ile değişir. */
+/** Salondaki berber sayısı: aynı saate en fazla bu kadar randevu alınır. */
+export const DEFAULT_BARBERS = 4;
+
+/** Aynı anda kaç müşteri alınabilir. Vercel'de QMAN_KOLTUK ile değiştirilebilir. */
 export function capacity(): number {
   const n = Number(process.env.QMAN_KOLTUK);
-  return Number.isInteger(n) && n >= 1 && n <= 20 ? n : 1;
+  return Number.isInteger(n) && n >= 1 && n <= 20 ? n : DEFAULT_BARBERS;
 }
 
 const KEEP_SECONDS = 60 * 60 * 24 * 45; // kayıtlar 45 gün saklanır

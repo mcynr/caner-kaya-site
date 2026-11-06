@@ -1,0 +1,151 @@
+/* Q Man Hair Club — berber direği paleti: gece mavisi, kırmızı, beyaz */
+
+.qman {
+  --q-bg: 222 42% 8%;
+  --q-surface: 222 38% 11%;
+  --q-raised: 222 34% 14%;
+  --q-line: 222 28% 20%;
+  --q-line-soft: 222 24% 26%;
+  --q-fg: 210 40% 96%;
+  --q-muted: 220 15% 62%;
+  --q-subtle: 220 12% 45%;
+  --q-red: 4 80% 50%;
+  --q-red-dark: 4 84% 40%;
+  --q-red-tint: 4 60% 14%;
+  --q-blue: 222 72% 38%;
+  --q-white: 0 0% 100%;
+
+  background: hsl(var(--q-bg));
+  color: hsl(var(--q-fg));
+  font-family: var(--font-q-sans), "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.qman ::selection {
+  background: hsl(var(--q-red));
+  color: #fff;
+}
+
+.qman :focus-visible {
+  outline: 2px solid hsl(var(--q-red));
+  outline-offset: 3px;
+}
+
+.qman section[id] {
+  scroll-margin-top: 72px;
+}
+
+/* Kahraman bölümündeki dönen berber direği */
+.q-pole {
+  position: absolute;
+  top: 0;
+  right: 80px;
+  bottom: 0;
+  width: 48px;
+  overflow: hidden;
+  opacity: 0.22;
+  pointer-events: none;
+}
+.q-pole::before {
+  content: "";
+  position: absolute;
+  inset: -100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    hsl(var(--q-red)) 0px,
+    hsl(var(--q-red)) 16px,
+    hsl(var(--q-white)) 16px,
+    hsl(var(--q-white)) 32px,
+    hsl(var(--q-blue)) 32px,
+    hsl(var(--q-blue)) 48px,
+    hsl(var(--q-white)) 48px,
+    hsl(var(--q-white)) 64px
+  );
+  animation: q-pole-spin 4s linear infinite;
+}
+@keyframes q-pole-spin {
+  from { transform: translateY(0); }
+  to { transform: translateY(90.51px); } /* 64px'lik desenin dikey tekrarı: 64·√2 */
+}
+
+/* Tam genişlik şerit */
+.q-stripe {
+  height: 56px;
+  border-top: 1px solid hsl(var(--q-line));
+  border-bottom: 1px solid hsl(var(--q-line));
+  background: repeating-linear-gradient(
+    -45deg,
+    hsl(var(--q-red)) 0px 20px,
+    hsl(var(--q-white) / 0.08) 20px 40px,
+    hsl(var(--q-blue)) 40px 60px,
+    hsl(var(--q-white) / 0.08) 60px 80px
+  );
+  background-size: 113.14px 113.14px; /* 80·√2: desen kesintisiz kayar */
+  animation: q-stripe-scroll 3s linear infinite;
+}
+@keyframes q-stripe-scroll {
+  from { background-position: 0 0; }
+  to { background-position: 113.14px 0; }
+}
+
+/* Kahraman zemini: fotoğraf yerine ışık ve doku */
+.q-hero-bg {
+  background:
+    radial-gradient(60% 55% at 78% 30%, hsl(var(--q-blue) / 0.35), transparent 70%),
+    radial-gradient(45% 40% at 15% 85%, hsl(var(--q-red) / 0.18), transparent 70%),
+    linear-gradient(180deg, hsl(222 45% 6%), hsl(var(--q-bg)));
+}
+.q-grain {
+  background-image: repeating-linear-gradient(
+    90deg,
+    hsl(var(--q-white) / 0.018) 0px 1px,
+    transparent 1px 6px
+  );
+}
+
+/* Kart üzerine gelince */
+.q-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.q-card:hover {
+  transform: translateY(-3px);
+  border-color: hsl(var(--q-red) / 0.4);
+  box-shadow: 0 12px 40px rgba(232, 34, 10, 0.12);
+}
+
+/* Kırmızı çağrı bandı */
+.q-cta-band {
+  background-color: hsl(var(--q-red));
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 0px 8px, transparent 8px 20px);
+}
+
+.q-pulse {
+  animation: q-pulse 2s ease-in-out infinite;
+}
+@keyframes q-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Yatay kaydırma çubuğunu gizle (gün seçici) */
+.q-noscroll {
+  scrollbar-width: none;
+}
+.q-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .q-pole { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-pole::before,
+  .q-stripe,
+  .q-pulse {
+    animation: none;
+  }
+  .q-card:hover {
+    transform: none;
+  }
+}

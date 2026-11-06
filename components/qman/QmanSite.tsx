@@ -51,49 +51,52 @@ function Navbar() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-q-line bg-q-bg/95 backdrop-blur-md">
-      <nav className="mx-auto flex h-[64px] max-w-[1400px] items-center justify-between px-4 sm:px-8 lg:px-16" aria-label="Ana menü">
-        <a href="#" aria-label={`${QMAN.name} — başa dön`}>
-          <Wordmark />
-        </a>
-        <ul className="hidden items-center gap-9 md:flex">
-          {NAV.map((item) => (
-            <li key={item.href}>
-              <a href={item.href} className="text-[12px] uppercase tracking-[0.1em] text-q-muted transition-colors hover:text-q-fg">
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-center gap-3">
-          <a
-            href={`tel:${QMAN.phoneE164}`}
-            className="hidden items-center gap-2 font-q-mono text-[11px] text-q-muted transition-colors hover:text-q-fg lg:inline-flex"
-          >
-            <Phone size={13} /> {QMAN.phoneDisplay}
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-q-line bg-q-bg/95 backdrop-blur-md">
+        <nav className="mx-auto flex h-[64px] max-w-[1400px] items-center justify-between px-4 sm:px-8 lg:px-16" aria-label="Ana menü">
+          <a href="#" aria-label={`${QMAN.name} — başa dön`}>
+            <Wordmark />
           </a>
-          <a
-            href="#randevu"
-            className="hidden rounded-[2px] border border-q-red px-[22px] py-[9px] text-[11px] uppercase tracking-[0.1em] text-q-red transition-colors hover:bg-q-red hover:text-white sm:inline-block"
-          >
-            Randevu al
-          </a>
-          <button
-            type="button"
-            className="grid h-10 w-10 place-items-center text-q-fg md:hidden"
-            onClick={() => setOpen(true)}
-            aria-label="Menüyü aç"
-            aria-expanded={open}
-          >
-            <Menu size={24} />
-          </button>
-        </div>
-      </nav>
+          <ul className="hidden items-center gap-9 md:flex">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <a href={item.href} className="text-[12px] uppercase tracking-[0.1em] text-q-muted transition-colors hover:text-q-fg">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-3">
+            <a
+              href={`tel:${QMAN.phoneE164}`}
+              className="hidden items-center gap-2 font-q-mono text-[11px] text-q-muted transition-colors hover:text-q-fg lg:inline-flex"
+            >
+              <Phone size={13} /> {QMAN.phoneDisplay}
+            </a>
+            <a
+              href="#randevu"
+              className="hidden rounded-[2px] border border-q-red px-[22px] py-[9px] text-[11px] uppercase tracking-[0.1em] text-q-red transition-colors hover:bg-q-red hover:text-white sm:inline-block"
+            >
+              Randevu al
+            </a>
+            <button
+              type="button"
+              className="grid h-10 w-10 place-items-center text-q-fg md:hidden"
+              onClick={() => setOpen(true)}
+              aria-label="Menüyü aç"
+              aria-expanded={open}
+            >
+              <Menu size={24} />
+            </button>
+          </div>
+        </nav>
+      </header>
 
+      {/* Menü başlığın dışında: başlıktaki backdrop-blur, içindeki "fixed" öğeyi başlığın boyutuna hapsediyordu */}
       <AnimatePresence>
         {open ? (
           <motion.div
-            className="fixed inset-0 z-50 flex flex-col bg-q-bg px-4 pb-8 sm:px-8 md:hidden"
+            className="fixed inset-0 z-[60] flex h-[100dvh] flex-col bg-q-bg px-4 pb-8 sm:px-8 md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -129,7 +132,7 @@ function Navbar() {
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </header>
+    </>
   );
 }
 

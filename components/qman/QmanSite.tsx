@@ -3,20 +3,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CalendarCheck, Clock, Instagram, MapPin, Menu, MessageCircle, Navigation, Phone, Star, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  hoursSummary,
-  MAPS_DIRECTIONS,
-  MAPS_EMBED,
-  openStatus,
-  QMAN,
-  SERVICES,
-  whatsappLink,
-} from "@/lib/qman";
+import { hoursSummary, MAPS_DIRECTIONS, MAPS_EMBED, openStatus, QMAN, SERVICES, whatsappLink } from "@/lib/qman";
 import Booking from "./Booking";
 import { Kicker, Reveal } from "./Reveal";
 
 const NAV = [
   { href: "#hizmetler", label: "Hizmetler" },
+  { href: "#salon", label: "Salon" },
   { href: "#randevu", label: "Randevu" },
   { href: "#yorumlar", label: "Yorumlar" },
   { href: "#ulasim", label: "Ulaşım" },
@@ -146,83 +139,167 @@ function Hero() {
 
   return (
     <section className="q-hero-bg relative flex min-h-[100svh] flex-col justify-end overflow-hidden px-4 pb-16 pt-28 sm:px-8 md:pb-20 lg:px-16">
-      <div aria-hidden className="q-grain absolute inset-0" />
-      {/* Dev "Q" amblemi */}
-      <span
+      {/* Telefonda fotoğraf zemine yayılır */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/qman/fade-sm.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[65%_35%] lg:hidden" />
+      <div
         aria-hidden
-        className="pointer-events-none absolute -right-[6vw] top-[8vh] select-none font-q-display text-[clamp(320px,52vw,820px)] font-black italic leading-none text-white/[0.035] md:right-[8vw]"
-      >
-        Q
-      </span>
-      <div aria-hidden className="q-pole" />
+        className="absolute inset-0 lg:hidden"
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(12,18,32,0.6) 0%, rgba(12,18,32,0.68) 35%, rgba(12,18,32,0.93) 68%, rgb(12,18,32) 100%)",
+        }}
+      />
+      <div aria-hidden className="q-grain absolute inset-0" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1400px]">
-        <motion.div
-          className="mb-6 flex items-center gap-3"
-          initial={reduce ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="block h-px w-7 bg-q-red" />
-          <span className="font-q-mono text-[10px] uppercase tracking-[0.16em] text-q-red">Erkek kuaförü · Altınordu / Ordu</span>
-        </motion.div>
+      <div className="relative z-10 mx-auto grid w-full max-w-[1400px] items-end gap-16 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div>
+          <motion.div
+            className="mb-6 flex items-center gap-3"
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+          >
+            <span className="block h-px w-7 bg-q-red" />
+            <span className="font-q-mono text-[10px] uppercase tracking-[0.16em] text-q-red">Erkek kuaförü · Altınordu / Ordu</span>
+          </motion.div>
 
-        <h1 className="font-q-display text-[clamp(56px,12vw,80px)] font-black leading-[0.92] tracking-[-0.02em] md:text-[clamp(64px,8vw,124px)]">
-          {lines.map((line, i) => (
-            <span key={line.text} className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
-              <motion.span
-                className={`block ${line.accent ? "font-bold italic text-q-red" : ""}`}
-                initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
-                animate={{ clipPath: "inset(0 0% 0 0)" }}
-                transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1], delay: 0.1 + i * 0.12 }}
+          <h1 className="font-q-display text-[clamp(56px,12vw,80px)] font-black leading-[0.92] tracking-[-0.02em] md:text-[clamp(64px,8vw,124px)]">
+            {lines.map((line, i) => (
+              <span key={line.text} className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
+                <motion.span
+                  className={`block ${line.accent ? "font-bold italic text-q-red" : ""}`}
+                  initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
+                  animate={{ clipPath: "inset(0 0% 0 0)" }}
+                  transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1], delay: 0.1 + i * 0.12 }}
+                >
+                  {line.text}
+                </motion.span>
+              </span>
+            ))}
+            <span className="sr-only"> — {QMAN.name}, Ordu erkek kuaförü</span>
+          </h1>
+
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: "easeOut", delay: 0.5 }}
+          >
+            <p className="mb-10 mt-6 max-w-[440px] text-[15px] leading-[1.8] text-q-muted">
+              Temiz bir salon, güler yüzlü ekip ve usta eller. Atatürk Bulvarı&apos;nda, Ordu&apos;ya yakışan bir erkek kuaförü — online
+              randevunla sıra beklemeden koltuğa geç.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="#randevu"
+                className="inline-flex items-center gap-2 rounded-[2px] bg-q-red px-8 py-[14px] text-[12px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-q-red-dark"
               >
-                {line.text}
-              </motion.span>
-            </span>
-          ))}
-          <span className="sr-only"> — {QMAN.name}, Ordu erkek kuaförü</span>
-        </h1>
+                <CalendarCheck size={16} /> Randevu al
+              </a>
+              <a
+                href={`tel:${QMAN.phoneE164}`}
+                className="inline-flex items-center gap-2 rounded-[2px] border border-q-line-soft px-8 py-[14px] text-[12px] uppercase tracking-[0.1em] text-q-muted transition-colors hover:border-q-fg hover:text-q-fg"
+              >
+                <Phone size={15} /> Hemen ara
+              </a>
+              <a
+                href={QMAN.googleMaps}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 py-2 text-[13px] text-q-muted transition-colors hover:text-q-fg"
+              >
+                <span className="flex text-q-red" aria-hidden>
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Star key={i} size={13} fill="currentColor" strokeWidth={0} />
+                  ))}
+                </span>
+                <span>
+                  <strong className="font-semibold text-q-fg">{QMAN.rating.value.toLocaleString("tr-TR")}</strong> · {QMAN.rating.count}{" "}
+                  Google yorumu
+                </span>
+              </a>
+            </div>
+          </motion.div>
+        </div>
 
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 28 }}
+        {/* Masaüstünde kemerli çerçeve: salondaki aynalara gönderme */}
+        <motion.figure
+          className="relative hidden lg:block"
+          initial={reduce ? false : { opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut", delay: 0.5 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.25 }}
         >
-          <p className="mb-10 mt-6 max-w-[440px] text-[15px] leading-[1.8] text-q-muted">
-            Temiz bir salon, güler yüzlü ekip ve usta eller. Atatürk Bulvarı&apos;nda, Ordu&apos;ya yakışan bir erkek kuaförü — online randevunla
-            sıra beklemeden koltuğa geç.
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="q-arch border border-q-red/50 p-3">
+            <div className="q-arch relative aspect-[3/4] h-[min(66vh,620px)] overflow-hidden bg-q-raised">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/qman/fade.jpg"
+                alt="Q Man Hair Club'da berber, müşterinin saçını makineyle kesiyor; arkada kemerli aynalar"
+                className="absolute inset-0 h-full w-full object-cover object-[60%_40%]"
+              />
+              <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[rgba(12,18,32,0.7)] to-transparent" />
+            </div>
+          </div>
+          <div aria-hidden className="q-pole -left-9 top-[18%] h-[52%] w-[10px] rounded-full opacity-80" />
+          <figcaption className="absolute bottom-7 left-8 font-q-mono text-[10px] uppercase tracking-[0.16em] text-white/80">
+            Atatürk Blv. 364/A · Salonumuz
+          </figcaption>
+        </motion.figure>
+      </div>
+    </section>
+  );
+}
+
+const PHOTOS = [
+  { src: "makas", alt: "Berber makas ve tarakla müşterinin saçını şekillendiriyor", label: "Makas işçiliği" },
+  { src: "fade", alt: "Berber makineyle fade kesim yapıyor, arkada kemerli aynalar", label: "Fade & kontur" },
+  { src: "salon", alt: "Q Man Hair Club'ın kırmızı duvarlı, kemerli aynalı salonu", label: "Salonumuz" },
+];
+
+function Gallery() {
+  return (
+    <section id="salon" className="bg-q-surface px-4 py-20 sm:px-8 md:py-24 lg:px-16" aria-labelledby="salon-baslik">
+      <div className="mx-auto max-w-[1200px]">
+        <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <Reveal>
+            <Kicker>Salonumuz</Kicker>
+            <h2 id="salon-baslik" className="mt-5 font-q-display text-[clamp(38px,4vw,54px)] font-bold leading-[1.05]">
+              İşçilik, <em className="italic text-q-red">yakından.</em>
+            </h2>
+          </Reveal>
+          <Reveal index={1}>
             <a
-              href="#randevu"
-              className="inline-flex items-center gap-2 rounded-[2px] bg-q-red px-8 py-[14px] text-[12px] font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-q-red-dark"
-            >
-              <CalendarCheck size={16} /> Randevu al
-            </a>
-            <a
-              href={`tel:${QMAN.phoneE164}`}
-              className="inline-flex items-center gap-2 rounded-[2px] border border-q-line-soft px-8 py-[14px] text-[12px] uppercase tracking-[0.1em] text-q-muted transition-colors hover:border-q-fg hover:text-q-fg"
-            >
-              <Phone size={15} /> Hemen ara
-            </a>
-            <a
-              href={QMAN.googleMaps}
+              href={QMAN.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 py-2 text-[13px] text-q-muted transition-colors hover:text-q-fg"
+              className="inline-flex items-center gap-2 font-q-mono text-[11px] uppercase tracking-[0.1em] text-q-muted transition-colors hover:text-q-fg"
             >
-              <span className="flex text-q-red" aria-hidden>
-                {Array.from({ length: 5 }, (_, i) => (
-                  <Star key={i} size={13} fill="currentColor" strokeWidth={0} />
-                ))}
-              </span>
-              <span>
-                <strong className="font-semibold text-q-fg">{QMAN.rating.value.toLocaleString("tr-TR")}</strong> · {QMAN.rating.count} Google
-                yorumu
-              </span>
+              <Instagram size={14} /> Daha fazlası <span className="normal-case">{QMAN.instagramHandle}</span> <ArrowRight size={12} />
             </a>
-          </div>
-        </motion.div>
+          </Reveal>
+        </div>
+
+        <div className="q-noscroll -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+          {PHOTOS.map((p, i) => (
+            <Reveal key={p.src} index={i} className="w-[78%] shrink-0 snap-center md:w-auto">
+              <figure className="q-photo relative aspect-[4/5] overflow-hidden rounded-[4px] border border-q-line bg-q-raised">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/qman/${p.src}.jpg`}
+                  srcSet={`/qman/${p.src}-sm.jpg 640w, /qman/${p.src}.jpg 1200w`}
+                  sizes="(min-width: 768px) 33vw, 78vw"
+                  alt={p.alt}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[rgba(12,18,32,0.85)] to-transparent px-5 pb-4 pt-12">
+                  <span className="font-q-display text-[18px] font-bold">{p.label}</span>
+                  <span className="font-q-mono text-[10px] text-q-red">{String(i + 1).padStart(2, "0")}</span>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -323,7 +400,10 @@ function Services({ onPick }: { onPick: (id: string) => void }) {
                 </p>
               </div>
               <div className="flex flex-col gap-2">
-                <a href={`tel:${QMAN.phoneE164}`} className="inline-flex items-center gap-2 text-[13px] font-semibold text-q-fg hover:text-q-red">
+                <a
+                  href={`tel:${QMAN.phoneE164}`}
+                  className="inline-flex items-center gap-2 text-[13px] font-semibold text-q-fg hover:text-q-red"
+                >
                   <Phone size={14} /> {QMAN.phoneDisplay}
                 </a>
                 <a
@@ -388,7 +468,7 @@ function InstagramBand() {
   return (
     <section className="q-cta-band px-4 py-20 text-center sm:px-8 lg:px-16">
       <Reveal className="mx-auto max-w-[680px]">
-        <p className="font-q-mono text-[11px] uppercase tracking-[0.16em] text-white/70">{QMAN.instagramHandle}</p>
+        <p className="font-q-mono text-[11px] tracking-[0.16em] text-white/70">{QMAN.instagramHandle}</p>
         <h2 className="mt-4 font-q-display text-[clamp(40px,5vw,64px)] font-black italic leading-[0.95] text-white">
           Son işlerimiz Instagram&apos;da.
         </h2>
@@ -450,7 +530,10 @@ function FindUs() {
     <section id="ulasim" className="px-4 py-20 sm:px-8 md:py-24 lg:px-16" aria-labelledby="ulasim-baslik">
       <div className="mx-auto grid max-w-[1200px] gap-12 md:grid-cols-2 md:items-center">
         <Reveal>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[4px] border border-q-line bg-q-raised" aria-label="Q Man Hair Club konumunu gösteren harita">
+          <div
+            className="relative aspect-[4/3] overflow-hidden rounded-[4px] border border-q-line bg-q-raised"
+            aria-label="Q Man Hair Club konumunu gösteren harita"
+          >
             <iframe
               title={`${QMAN.name} haritası`}
               src={MAPS_EMBED}
@@ -532,7 +615,11 @@ function Footer() {
           <div className="col-span-2 md:col-span-1">
             <Wordmark />
             <p className="mt-3 text-[12px] leading-[1.6] text-q-fg/40">{QMAN.address.full}</p>
-            <p className="mt-1 font-q-mono text-[10px] text-q-fg/35">{hoursSummary().map((h) => `${h.days} ${h.time}`).join(" · ")}</p>
+            <p className="mt-1 font-q-mono text-[10px] text-q-fg/35">
+              {hoursSummary()
+                .map((h) => `${h.days} ${h.time}`)
+                .join(" · ")}
+            </p>
             <div className="mt-5 flex gap-4 text-q-fg/40">
               <a href={QMAN.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-q-fg">
                 <Instagram size={18} />
@@ -561,7 +648,9 @@ function Footer() {
           ])}
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-q-fg/[0.08] pt-5 font-q-mono text-[10px] text-q-fg/25 sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} {QMAN.name} · Ordu</span>
+          <span>
+            © {new Date().getFullYear()} {QMAN.name} · Ordu
+          </span>
           <span>Erkek kuaförü · Altınordu</span>
         </div>
       </div>
@@ -573,7 +662,10 @@ function Footer() {
 function MobileBar() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-q-line bg-q-bg/95 backdrop-blur-md md:hidden">
-      <a href={`tel:${QMAN.phoneE164}`} className="flex flex-col items-center gap-1 py-3 text-[10px] uppercase tracking-[0.08em] text-q-muted">
+      <a
+        href={`tel:${QMAN.phoneE164}`}
+        className="flex flex-col items-center gap-1 py-3 text-[10px] uppercase tracking-[0.08em] text-q-muted"
+      >
         <Phone size={18} /> Ara
       </a>
       <a
@@ -584,7 +676,10 @@ function MobileBar() {
       >
         <MessageCircle size={18} /> WhatsApp
       </a>
-      <a href="#randevu" className="flex flex-col items-center gap-1 bg-q-red py-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-white">
+      <a
+        href="#randevu"
+        className="flex flex-col items-center gap-1 bg-q-red py-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-white"
+      >
         <CalendarCheck size={18} /> Randevu
       </a>
     </div>
@@ -606,6 +701,7 @@ export default function QmanSite() {
         <Hero />
         <InfoStrip />
         <Services onPick={pickService} />
+        <Gallery />
         <div className="q-stripe" aria-hidden />
         <Booking serviceId={serviceId} onServiceChange={setServiceId} />
         <Reviews />

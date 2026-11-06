@@ -17,7 +17,7 @@ export function hairSalonJsonLd() {
     description: "Ordu Altınordu'da erkek kuaförü: saç kesimi, sakal tasarımı, çocuk saç kesimi, saç boyama ve saç düzleştirme. Online randevu.",
     url: QMAN_URL,
     telephone: QMAN.phoneE164,
-    image: `${QMAN_URL}/opengraph-image`,
+    image: ["fade", "makas", "salon"].map((name) => `${new URL(QMAN_URL).origin}/qman/${name}.jpg`),
     priceRange: "₺₺",
     address: {
       "@type": "PostalAddress",

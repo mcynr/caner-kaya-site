@@ -44,13 +44,13 @@ describe("dayOptions", () => {
   it("geçmiş saatleri ve en az 30 dk sonrasını dikkate alır", () => {
     const times = dayOptions("2026-11-06", 30, {}, 1, FRI_10AM).map((o) => o.time);
     expect(times[0]).toBe("10:30");
-    expect(times.at(-1)).toBe("19:30");
+    expect(times.at(-1)).toBe("20:30");
   });
 
   it("kapanıştan önce bitmeyen randevu verilmez", () => {
     const times = dayOptions("2026-11-07", 90, {}, 1, FRI_10AM).map((o) => o.time);
     expect(times[0]).toBe("09:00");
-    expect(times.at(-1)).toBe("18:30");
+    expect(times.at(-1)).toBe("19:30");
   });
 
   it("dolu dilime denk gelen başlangıçları kapatır", () => {
@@ -81,8 +81,8 @@ describe("isBookable", () => {
 describe("openStatus", () => {
   it("açık/kapalı durumunu ve sonraki açılışı verir", () => {
     expect(openStatus(FRI_10AM).open).toBe(true);
-    // Cumartesi 21:00 → pazartesi açılır
-    expect(openStatus(Date.UTC(2026, 10, 7, 18, 0)).label).toBe("Şu an kapalı · Açılış Pazartesi 09:00");
+    // Cumartesi 21:30 → pazartesi açılır
+    expect(openStatus(Date.UTC(2026, 10, 7, 18, 30)).label).toBe("Şu an kapalı · Açılış Pazartesi 09:00");
     // Cuma 07:00 → bugün açılır
     expect(openStatus(Date.UTC(2026, 10, 6, 4, 0)).label).toBe("Şu an kapalı · Açılış bugün 09:00");
   });
@@ -91,7 +91,7 @@ describe("openStatus", () => {
 describe("hoursSummary", () => {
   it("aynı saatleri gruplar", () => {
     expect(hoursSummary()).toEqual([
-      { days: "Pzt–Cmt", time: "09:00–20:00" },
+      { days: "Pzt–Cmt", time: "09:00–21:00" },
       { days: "Pazar", time: "Kapalı" },
     ]);
   });

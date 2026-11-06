@@ -47,7 +47,7 @@ Vercel'de `NEXT_PUBLIC_SITE_URL` ortam değişkenini sitenin gerçek adresiyle t
 
 ## Q Man Hair Club (`/qman`)
 
-Ordu'daki erkek kuaförü için randevulu tanıtım sitesi. İşletme bilgileri, hizmetler, süreler, fiyatlar ve çalışma saatleri tek dosyada: `lib/qman.ts`.
+Ordu'daki erkek kuaförü için randevulu tanıtım sitesi. İşletme bilgileri, hizmetler, süreler, fiyatlar ve çalışma saatleri tek dosyada: `lib/qman.ts`. Fotoğraflar `public/qman/` altında (her biri 1200 px ve 640 px `-sm` sürümüyle).
 
 - `/qman`: site (hizmetler, online randevu, Google yorumları, Instagram, harita). Google için `HairSalon` yapısal verisi ve site haritası kaydı vardır.
 - `/qman/randevu?id=…&token=…`: müşterinin kendi randevusunu görüp iptal ettiği sayfa (bağlantı randevu sonrası verilir).

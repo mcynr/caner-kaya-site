@@ -102,13 +102,13 @@ export const MIN_LEAD_MINUTES = 30;
  * null = kapalı. Saatler "SS:DD" biçiminde; kapanış saatine kadar bitmeyen randevu verilmez.
  */
 export const HOURS: (null | { open: string; close: string })[] = [
-  null, // Pazar
-  { open: "09:00", close: "20:00" },
-  { open: "09:00", close: "20:00" },
-  { open: "09:00", close: "20:00" },
-  { open: "09:00", close: "20:00" },
-  { open: "09:00", close: "20:00" },
-  { open: "09:00", close: "20:00" },
+  null, // Pazar (Instagram'daki bilgiye göre)
+  { open: "09:00", close: "21:00" },
+  { open: "09:00", close: "21:00" },
+  { open: "09:00", close: "21:00" },
+  { open: "09:00", close: "21:00" },
+  { open: "09:00", close: "21:00" },
+  { open: "09:00", close: "21:00" },
 ];
 
 export const DAY_NAMES = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];

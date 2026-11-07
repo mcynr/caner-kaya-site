@@ -3,7 +3,7 @@
 import { ArrowLeft, Check, Loader2, Phone } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { formatDateLong, QMAN } from "@/lib/qman";
+import { formatDateLong, QMAN, qmanHref } from "@/lib/qman";
 
 type View = { id: string; hizmet: string; tarih: string; saat: string; dakika: number; ad: string };
 
@@ -15,6 +15,9 @@ export default function ManageBooking() {
   const [booking, setBooking] = useState<View | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "cancelling" | "cancelled" | "error">("loading");
   const [error, setError] = useState("");
+  const [home, setHome] = useState("/qman");
+
+  useEffect(() => setHome(qmanHref()), []);
 
   useEffect(() => {
     fetch(`/api/qman/randevu?id=${encodeURIComponent(id)}&token=${encodeURIComponent(token)}`, { cache: "no-store" })
@@ -51,7 +54,7 @@ export default function ManageBooking() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-16">
       <div className="w-full max-w-[480px] rounded-[4px] border border-q-line bg-q-surface p-8 sm:p-10">
-        <a href="/qman" className="inline-flex items-center gap-2 font-q-mono text-[10px] uppercase tracking-[0.12em] text-q-muted hover:text-q-fg">
+        <a href={home} className="inline-flex items-center gap-2 font-q-mono text-[10px] uppercase tracking-[0.12em] text-q-muted hover:text-q-fg">
           <ArrowLeft size={13} /> {QMAN.name}
         </a>
         <h1 className="mt-6 font-q-display text-[34px] font-bold leading-tight">
@@ -97,7 +100,7 @@ export default function ManageBooking() {
               <Check size={18} className="text-q-red" /> Randevun iptal edildi. Haber verdiğin için teşekkürler.
             </p>
             <a
-              href="/qman#randevu"
+              href={`${home}#randevu`}
               className="mt-8 inline-block rounded-[2px] bg-q-red px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-white hover:bg-q-red-dark"
             >
               Yeni randevu al

@@ -283,6 +283,16 @@ export function cleanNote(value: unknown): string {
   return value.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 200);
 }
 
+/**
+ * Site içi sayfa bağlantısı. Site kendi adresinde açıldıysa (middleware.ts) "/randevu",
+ * Caner Kaya sitesi altında açıldıysa "/qman/randevu" döner. Sadece tarayıcıda doğru sonuç verir.
+ */
+export function qmanHref(path: "" | "/randevu" | "/yonetim" = ""): string {
+  const underQman = typeof window === "undefined" || window.location.pathname.startsWith("/qman");
+  const href = (underQman ? "/qman" : "") + path;
+  return href === "" ? "/" : href;
+}
+
 /** WhatsApp'a hazır mesajla giden bağlantı */
 export function whatsappLink(text: string): string {
   return `https://wa.me/${QMAN.whatsapp}?text=${encodeURIComponent(text)}`;

@@ -9,6 +9,8 @@ const description =
   "Q Man Hair Club: Ordu Altınordu Atatürk Bulvarı'nda erkek kuaförü. Saç kesimi, sakal tasarımı, çocuk saç kesimi, saç boyama ve düzleştirme. Online randevu al, sıra bekleme. ☎ 0540 006 52 53";
 
 export const metadata: Metadata = {
+  // Ayrı adres bağlanınca paylaşım görseli de o adresten verilsin
+  metadataBase: new URL(QMAN_URL),
   title: { absolute: title },
   description,
   keywords: [

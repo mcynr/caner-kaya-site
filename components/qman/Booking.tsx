@@ -15,6 +15,7 @@ import {
   HOURS,
   MONTHS,
   QMAN,
+  qmanHref,
   SERVICES,
   weekday,
   whatsappLink,
@@ -57,7 +58,7 @@ function writeSaved(value: Confirmed | null) {
 }
 
 export function cancelUrl(b: { id: string; token: string }): string {
-  return `${window.location.origin}/qman/randevu?id=${b.id}&token=${b.token}`;
+  return `${window.location.origin}${qmanHref("/randevu")}?id=${b.id}&token=${b.token}`;
 }
 
 /** Takvime ekle (.ics) */
